@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lumi - Nyckeln</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        :root {
+            color-scheme: dark;
+            font-family: "Lucida Console", Consolas, monospace;
+            color: #03fa35;
+            background: #000;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            padding: clamp(20px, 5vw, 56px);
+            display: grid;
+            place-items: center;
+        }
+
+        main {
+            width: min(100%, 760px);
+            padding: clamp(20px, 4vw, 36px);
+            border: 2px solid #03fa35;
+            background: #000;
+        }
+
+        h1 {
+            margin-top: 0;
+            font-size: clamp(1.5rem, 4vw, 2.4rem);
+        }
+
+        .instructions,
+        #status {
+            font-size: clamp(1rem, 2.3vw, 1.25rem);
+            line-height: 1.6;
+        }
+
+        #status {
+            min-height: 3.2em;
+            margin-bottom: 20px;
+            color: #b6ffbd;
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(48px, 78px));
+            grid-template-rows: repeat(5, minmax(48px, 78px));
+            gap: 5px;
+            width: fit-content;
+            margin: 0 auto 24px;
+        }
+
+        .tile {
+            display: grid;
+            place-items: center;
+            border: 2px solid #174b24;
+            background: #07140a;
+            font-size: clamp(1.5rem, 5vw, 2.5rem);
+        }
+
+        .wall {
+            border-color: #24422b;
+            background: #193020;
+        }
+
+        .sprite {
+            width: 82%;
+            height: 82%;
+            object-fit: contain;
+            image-rendering: pixelated;
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(3, 76px);
+            grid-template-rows: repeat(2, 60px);
+            justify-content: center;
+            gap: 8px;
+        }
+
+        button {
+            border: 2px solid #03fa35;
+            border-radius: 4px;
+            color: #03fa35;
+            background: #000;
+            font: inherit;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        button:hover,
+        button:focus-visible {
+            outline: 3px solid #b6ffbd;
+            outline-offset: 3px;
+            color: #000;
+            background: #03fa35;
+        }
+
+        #move-up {
+            grid-column: 2;
+        }
+
+        #move-left {
+            grid-column: 1;
+            grid-row: 2;
+        }
+
+        #move-down {
+            grid-column: 2;
+            grid-row: 2;
+        }
+
+        #move-right {
+            grid-column: 3;
+            grid-row: 2;
+        }
+
+        .hint {
+            margin-bottom: 0;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 420px) {
+            .board {
+                grid-template-columns: repeat(5, minmax(42px, 1fr));
+                grid-template-rows: repeat(5, minmax(42px, 1fr));
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>LUMI // NYCKELN</h1>
+        <p class="instructions">Hitta nyckeln 🗝️ och ta dig sedan till dörren 🚪. Använd piltangenterna på fjärrkontrollen för att gå.</p>
+        <p id="status" role="status" aria-live="polite">Du är vid utgången. Hitta nyckeln!</p>
+
+        <div class="board" id="board" role="img" aria-label="En liten labyrint med en spelare, en nyckel och en dörr"></div>
+
+        <div class="controls" aria-label="Rörelsekontroller">
+            <button id="move-up" type="button" aria-label="Gå upp">↑</button>
+            <button id="move-left" type="button" aria-label="Gå vänster">←</button>
+            <button id="move-down" type="button" aria-label="Gå ner">↓</button>
+            <button id="move-right" type="button" aria-label="Gå höger">→</button>
+        </div>
+        <p class="hint">Du kan också använda piltangenterna eller klicka på knapparna.</p>
+    </main>
+
+    <script>
+        const maze = [
+            [".", "#", "#", "#", "#"],
+            [".", ".", ".", ".", "#"],
+            ["#", "#", "#", ".", "#"],
+            ["K", ".", ".", ".", "#"],
+            ["S", "#", "#", "#", "#"]
+        ];
+        const player = { row: 4, column: 0 };
+        const key = { row: 3, column: 0 };
+        const door = { row: 0, column: 0 };
+        let hasKey = false;
+        let isComplete = false;
+
+        const board = document.getElementById("board");
+        const status = document.getElementById("status");
+
+        function resetGame() {
+            player.row = 4;
+            player.column = 0;
+            hasKey = false;
+            isComplete = false;
+            status.textContent = "Du är vid utgången. Hitta nyckeln!";
+            drawBoard();
+        }
+
+        function drawBoard() {
+            board.replaceChildren();
+
+            maze.forEach((row, rowIndex) => {
+                row.forEach((cell, columnIndex) => {
+                    const tile = document.createElement("div");
+                    tile.className = cell === "#" ? "tile wall" : "tile";
+                    const sprite = document.createElement("img");
+                    sprite.className = "sprite";
+
+                    if (player.row === rowIndex && player.column === columnIndex) {
+                        sprite.src = "assets/player.png";
+                        sprite.alt = "Spelaren";
+                        tile.appendChild(sprite);
+                    } else if (door.row === rowIndex && door.column === columnIndex) {
+                        sprite.src = "assets/exit.png";
+                        sprite.alt = isComplete ? "Öppen utgång" : "Utgång";
+                        tile.appendChild(sprite);
+                    } else if (!hasKey && key.row === rowIndex && key.column === columnIndex) {
+                        sprite.src = "assets/key.png";
+                        sprite.alt = "Nyckel";
+                        tile.appendChild(sprite);
+                    }
+
+                    board.appendChild(tile);
+                });
+            });
+        }
+
+        function movePlayer(rowChange, columnChange) {
+            if (isComplete) {
+                return;
+            }
+
+            const nextRow = player.row + rowChange;
+            const nextColumn = player.column + columnChange;
+            const nextCell = maze[nextRow] && maze[nextRow][nextColumn];
+
+            if (!nextCell || nextCell === "#") {
+                status.textContent = "Vägen är blockerad. Prova en annan riktning.";
+                return;
+            }
+
+            if (nextRow === door.row && nextColumn === door.column && !hasKey) {
+                status.textContent = "Dörren är låst! Hitta nyckeln först.";
+                return;
+            }
+
+            player.row = nextRow;
+            player.column = nextColumn;
+
+            if (player.row === key.row && player.column === key.column && !hasKey) {
+                hasKey = true;
+                status.textContent = "Du hittade nyckeln! Gå till dörren.";
+            } else if (player.row === door.row && player.column === door.column) {
+                isComplete = true;
+                status.textContent = "Dörren är öppen! Du klarade pusslet!";
+            } else {
+                status.textContent = hasKey ? "Du har nyckeln. Hitta dörren!" : "Hitta nyckeln!";
+            }
+
+            drawBoard();
+        }
+
+        document.addEventListener("keydown", (event) => {
+            const directions = {
+                ArrowUp: [-1, 0],
+                ArrowDown: [1, 0],
+                ArrowLeft: [0, -1],
+                ArrowRight: [0, 1]
+            };
+            const direction = directions[event.key];
+
+            if (direction) {
+                event.preventDefault();
+                movePlayer(direction[0], direction[1]);
+            }
+        });
+
+        document.getElementById("move-up").addEventListener("click", () => movePlayer(-1, 0));
+        document.getElementById("move-down").addEventListener("click", () => movePlayer(1, 0));
+        document.getElementById("move-left").addEventListener("click", () => movePlayer(0, -1));
+        document.getElementById("move-right").addEventListener("click", () => movePlayer(0, 1));
+
+        window.addEventListener("pageshow", resetGame);
+    </script>
+</body>
+</html>
