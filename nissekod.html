@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lumi - Nissekod</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        :root {
+            color-scheme: dark;
+            font-family: "Lucida Console", Consolas, monospace;
+            color: #03fa35;
+            background: #000;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            padding: clamp(20px, 5vw, 56px);
+            display: grid;
+            place-items: center;
+        }
+
+        main {
+            width: min(100%, 620px);
+            padding: clamp(20px, 4vw, 36px);
+            border: 2px solid #03fa35;
+            background: #000;
+        }
+
+        h1 {
+            margin-top: 0;
+            font-size: clamp(1.5rem, 4vw, 2.4rem);
+        }
+
+        p {
+            line-height: 1.6;
+        }
+
+        #status {
+            min-height: 3.2em;
+            color: #b6ffbd;
+        }
+
+        #code-display {
+            display: block;
+            width: fit-content;
+            min-width: 9ch;
+            margin: 20px auto;
+            padding: 10px 16px;
+            border: 2px solid #03fa35;
+            color: #b6ffbd;
+            font-size: 2rem;
+            letter-spacing: 0.35em;
+            text-align: center;
+        }
+
+        #keypad {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(64px, 90px));
+            justify-content: center;
+            gap: 8px;
+        }
+
+        button,
+        .back-link {
+            min-height: 56px;
+            border: 2px solid #03fa35;
+            border-radius: 0;
+            color: #03fa35;
+            background: #000;
+            font: inherit;
+            font-size: 1.25rem;
+            cursor: pointer;
+        }
+
+        button:hover,
+        button:focus-visible,
+        .back-link:focus-visible {
+            outline: 3px solid #b6ffbd;
+            outline-offset: 3px;
+            color: #000;
+            background: #03fa35;
+        }
+
+        #unlock {
+            font-size: 0.9rem;
+        }
+
+        #language {
+            margin-top: 24px;
+            padding-top: 16px;
+            border-top: 1px solid #03fa35;
+        }
+
+        #alphabet {
+            line-height: 1.8;
+            overflow-wrap: anywhere;
+        }
+
+        .message-code {
+            color: #b6ffbd;
+            font-size: 1.2rem;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            margin-top: 20px;
+            padding: 8px 12px;
+            font-size: 0.9rem;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>LUMI // NISSEKOD</h1>
+        <p>OKÄND FIL HITTAD. Enligt vakten öppnas porten den 24:e dagen i årets tolfte månad. Skriv datumet med fyra siffror för att avkoda nissespråket.</p>
+        <p id="status" role="status" aria-live="polite">SYSTEMET VÄNTAR PÅ KOD...</p>
+        <output id="code-display" aria-label="Inmatad sifferkod">----</output>
+
+        <div id="keypad" role="group" aria-label="Sifferknappsats">
+            <button type="button" data-row="0" data-column="0" data-digit="1" aria-label="Siffra 1">1</button>
+            <button type="button" data-row="0" data-column="1" data-digit="2" aria-label="Siffra 2">2</button>
+            <button type="button" data-row="0" data-column="2" data-digit="3" aria-label="Siffra 3">3</button>
+            <button type="button" data-row="1" data-column="0" data-digit="4" aria-label="Siffra 4">4</button>
+            <button type="button" data-row="1" data-column="1" data-digit="5" aria-label="Siffra 5">5</button>
+            <button type="button" data-row="1" data-column="2" data-digit="6" aria-label="Siffra 6">6</button>
+            <button type="button" data-row="2" data-column="0" data-digit="7" aria-label="Siffra 7">7</button>
+            <button type="button" data-row="2" data-column="1" data-digit="8" aria-label="Siffra 8">8</button>
+            <button type="button" data-row="2" data-column="2" data-digit="9" aria-label="Siffra 9">9</button>
+            <button type="button" data-row="3" data-column="0" data-action="clear" aria-label="Radera senaste siffran">RADERA</button>
+            <button type="button" data-row="3" data-column="1" data-digit="0" aria-label="Siffra 0">0</button>
+            <button id="unlock" type="button" data-row="3" data-column="2" data-action="unlock">LÅS UPP</button>
+        </div>
+
+        <section id="language" aria-labelledby="language-title" hidden>
+            <h2 id="language-title">NISSEALFABET // SYSTEMFIL</h2>
+            <p>Varje tal står för en bokstav. Läs nissemeddelandet med hjälp av alfabetet.</p>
+            <p id="alphabet">01=A 02=B 03=C 04=D 05=E 06=F 07=G 08=H 09=I 10=J<br>
+                11=K 12=L 13=M 14=N 15=O 16=P 17=Q 18=R 19=S 20=T<br>
+                21=U 22=V 23=W 24=X 25=Y 26=Z 27=Å 28=Ä 29=Ö</p>
+            <p>NISSEMEDDELANDE: <span class="message-code">07-15-04 / 10-21-12</span></p>
+            <p>AVKODAT: GOD JUL</p>
+        </section>
+
+        <a class="back-link" href="../index.html">[ESC] ÅTER TILL LUMI SYSTEM</a>
+    </main>
+
+    <script>
+        const CODE = "2412";
+        const keypad = document.getElementById("keypad");
+        const codeDisplay = document.getElementById("code-display");
+        const status = document.getElementById("status");
+        const language = document.getElementById("language");
+        let enteredCode = "";
+
+        function updateCode() {
+            codeDisplay.textContent = enteredCode.padEnd(4, "-");
+        }
+
+        function enterDigit(digit) {
+            if (language.hidden && enteredCode.length < CODE.length) {
+                enteredCode += digit;
+                updateCode();
+            }
+        }
+
+        function unlockLanguage() {
+            if (enteredCode === CODE) {
+                language.hidden = false;
+                status.textContent = "ÅTKOMST BEVILJAD. NISSEALFABETET ÄR AVKODAT.";
+            } else {
+                status.textContent = "FEL KOD. Läs ledtråden och försök igen.";
+                enteredCode = "";
+                updateCode();
+            }
+        }
+
+        keypad.addEventListener("click", (event) => {
+            const button = event.target.closest("button");
+
+            if (!button) {
+                return;
+            }
+
+            if (button.dataset.digit !== undefined) {
+                enterDigit(button.dataset.digit);
+            } else if (button.dataset.action === "clear") {
+                enteredCode = enteredCode.slice(0, -1);
+                updateCode();
+            } else if (button.dataset.action === "unlock") {
+                unlockLanguage();
+            }
+        });
+
+        keypad.addEventListener("keydown", (event) => {
+            const button = event.target.closest("button");
+
+            if (!button || !["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.key)) {
+                return;
+            }
+
+            const rowChange = event.key === "ArrowUp" ? -1 : event.key === "ArrowDown" ? 1 : 0;
+            const columnChange = event.key === "ArrowLeft" ? -1 : event.key === "ArrowRight" ? 1 : 0;
+            const row = Number(button.dataset.row);
+            const column = Number(button.dataset.column);
+            const candidates = Array.from(keypad.querySelectorAll("button")).filter((candidate) => {
+                const rowDifference = Number(candidate.dataset.row) - row;
+                const columnDifference = Number(candidate.dataset.column) - column;
+                return rowChange
+                    ? rowDifference * rowChange > 0
+                    : columnDifference * columnChange > 0;
+            });
+
+            candidates.sort((first, second) => {
+                const firstRowDifference = Math.abs(Number(first.dataset.row) - row);
+                const secondRowDifference = Math.abs(Number(second.dataset.row) - row);
+                const firstColumnDifference = Math.abs(Number(first.dataset.column) - column);
+                const secondColumnDifference = Math.abs(Number(second.dataset.column) - column);
+                const firstDistance = rowChange
+                    ? firstRowDifference * 10 + firstColumnDifference
+                    : firstColumnDifference * 10 + firstRowDifference;
+                const secondDistance = rowChange
+                    ? secondRowDifference * 10 + secondColumnDifference
+                    : secondColumnDifference * 10 + secondRowDifference;
+                return firstDistance - secondDistance;
+            });
+
+            if (candidates.length) {
+                event.preventDefault();
+                candidates[0].focus();
+            }
+        });
+
+        document.addEventListener("keydown", (event) => {
+            if (/^\d$/.test(event.key)) {
+                enterDigit(event.key);
+            } else if (event.key === "Backspace") {
+                enteredCode = enteredCode.slice(0, -1);
+                updateCode();
+            } else if (event.key === "Escape") {
+                window.location.href = "../index.html";
+            }
+        });
+
+        window.addEventListener("pageshow", () => {
+            enteredCode = "";
+            language.hidden = true;
+            status.textContent = "SYSTEMET VÄNTAR PÅ KOD...";
+            updateCode();
+            keypad.querySelector("button").focus();
+        });
+    </script>
+</body>
+</html>
