@@ -1,270 +1,812 @@
 <!DOCTYPE html>
 <html lang="sv">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lumi - Nyckeln</title>
-    <style>
-        * {
-            box-sizing: border-box;
-        }
-
-        :root {
-            color-scheme: dark;
-            font-family: "Lucida Console", Consolas, monospace;
-            color: #03fa35;
-            background: #000;
-        }
-
-        body {
-            min-height: 100vh;
-            margin: 0;
-            padding: clamp(20px, 5vw, 56px);
-            display: grid;
-            place-items: center;
-        }
-
-        main {
-            width: min(100%, 760px);
-            padding: clamp(20px, 4vw, 36px);
-            border: 2px solid #03fa35;
-            background: #000;
-        }
-
-        h1 {
-            margin-top: 0;
-            font-size: clamp(1.5rem, 4vw, 2.4rem);
-        }
-
-        .instructions,
-        #status {
-            font-size: clamp(1rem, 2.3vw, 1.25rem);
-            line-height: 1.6;
-        }
-
-        #status {
-            min-height: 3.2em;
-            margin-bottom: 20px;
-            color: #b6ffbd;
-        }
-
-        .board {
-            display: grid;
-            grid-template-columns: repeat(5, minmax(48px, 78px));
-            grid-template-rows: repeat(5, minmax(48px, 78px));
-            gap: 5px;
-            width: fit-content;
-            margin: 0 auto 24px;
-        }
-
-        .tile {
-            display: grid;
-            place-items: center;
-            border: 2px solid #174b24;
-            background: #07140a;
-            font-size: clamp(1.5rem, 5vw, 2.5rem);
-        }
-
-        .wall {
-            border-color: #24422b;
-            background: #193020;
-        }
-
-        .sprite {
-            width: 82%;
-            height: 82%;
-            object-fit: contain;
-            image-rendering: pixelated;
-        }
-
-        .controls {
-            display: grid;
-            grid-template-columns: repeat(3, 76px);
-            grid-template-rows: repeat(2, 60px);
-            justify-content: center;
-            gap: 8px;
-        }
-
-        button {
-            border: 2px solid #03fa35;
-            border-radius: 4px;
-            color: #03fa35;
-            background: #000;
-            font: inherit;
-            font-size: 1.5rem;
-            cursor: pointer;
-        }
-
-        button:hover,
-        button:focus-visible {
-            outline: 3px solid #b6ffbd;
-            outline-offset: 3px;
-            color: #000;
-            background: #03fa35;
-        }
-
-        #move-up {
-            grid-column: 2;
-        }
-
-        #move-left {
-            grid-column: 1;
-            grid-row: 2;
-        }
-
-        #move-down {
-            grid-column: 2;
-            grid-row: 2;
-        }
-
-        #move-right {
-            grid-column: 3;
-            grid-row: 2;
-        }
-
-        .hint {
-            margin-bottom: 0;
-            text-align: center;
-            font-size: 0.9rem;
-        }
-
-        @media (max-width: 420px) {
-            .board {
-                grid-template-columns: repeat(5, minmax(42px, 1fr));
-                grid-template-rows: repeat(5, minmax(42px, 1fr));
-                width: 100%;
-            }
-        }
-    </style>
-</head>
-<body>
-    <main>
-        <h1>LUMI // NYCKELN</h1>
-        <p class="instructions">Hitta nyckeln 🗝️ och ta dig sedan till dörren 🚪. Använd piltangenterna på fjärrkontrollen för att gå.</p>
-        <p id="status" role="status" aria-live="polite">Du är vid utgången. Hitta nyckeln!</p>
-
-        <div class="board" id="board" role="img" aria-label="En liten labyrint med en spelare, en nyckel och en dörr"></div>
-
-        <div class="controls" aria-label="Rörelsekontroller">
-            <button id="move-up" type="button" aria-label="Gå upp">↑</button>
-            <button id="move-left" type="button" aria-label="Gå vänster">←</button>
-            <button id="move-down" type="button" aria-label="Gå ner">↓</button>
-            <button id="move-right" type="button" aria-label="Gå höger">→</button>
-        </div>
-        <p class="hint">Du kan också använda piltangenterna eller klicka på knapparna.</p>
-    </main>
-
-    <script>
-        const maze = [
-            [".", "#", "#", "#", "#"],
-            [".", ".", ".", ".", "#"],
-            ["#", "#", "#", ".", "#"],
-            ["K", ".", ".", ".", "#"],
-            ["S", "#", "#", "#", "#"]
+    <meta charset="UTF-8"> 
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#000000">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="apple-mobile-web-app-title" content="Lumi">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <title>Lumi</title>
+<style>
+* {
+    box-sizing: border-box;
+}
+body {
+    margin: 0;
+    min-height: 100vh;
+    overflow: hidden;
+    font-family: 'Lucida Console', Consolas, monospace ; 
+    color: #03fa35;
+    background: #000000;
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+    flex-direction: column;
+    padding: 30px;
+    text-align: left;
+} 
+.ambient-scene {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+.ambient-scene canvas {
+    width: 100%;
+    height: 100%;
+}
+body > :not(.ambient-scene) {
+    position: relative;
+    z-index: 1;
+}
+a {
+    color: inherit;
+    text-decoration: none;
+}
+#terminal-dialog
+{
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: #000000;
+    border: 2px solid #03fa35;
+    padding: 20px;
+    z-index: 1000;
+    display: none;
+    max-width: min(900px, calc(100vw - 32px));
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
+}
+#terminal-dialog.recording-view {
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    max-width: none;
+    max-height: none;
+    transform: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    border: 0;
+    text-align: center;
+}
+#recording-glitch {
+    display: none;
+}
+#terminal-dialog.recording-view > #recording-glitch {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+#terminal-dialog.recording-view > h2,
+#terminal-dialog.recording-view > #dialog-message,
+#terminal-dialog.recording-view > #recordings-lock,
+#terminal-dialog.recording-view > #recordings-list,
+#terminal-dialog.recording-view > #puzzle-list {
+    display: none !important;
+}
+#terminal-dialog.recording-view > #recording-media {
+    position: relative;
+    z-index: 1;
+    width: min(100%, 560px);
+}
+#terminal-dialog.recording-view > button {
+    position: absolute;
+    z-index: 1;
+    top: 20px;
+    right: 20px;
+}
+.recording-status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+#terminal-dialog .recording-play {
+    display: block;
+    min-width: 190px;
+    min-height: 64px;
+    margin: 32px auto 0;
+    border: 2px solid #03fa35;
+    color: #03fa35;
+    background: #000;
+    font-size: 1.15rem;
+    box-shadow: 0 0 14px rgba(3, 250, 53, 0.35);
+}
+#terminal-dialog .recording-play:hover,
+#terminal-dialog .recording-play:focus-visible {
+    outline: 3px solid #b6ffbd;
+    outline-offset: 4px;
+    color: #000;
+    background: #03fa35;
+}
+#dialog-message {
+    white-space: pre-line;
+}
+#recordings-lock {
+    max-width: 520px;
+}
+#lock-status {
+    min-height: 3em;
+    line-height: 1.5;
+}
+#password-words {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(100px, 1fr));
+    gap: 8px;
+    margin: 16px 0;
+}
+#password-words button,
+#retry-lock {
+    min-height: 48px;
+}
+#password-words button:focus,
+#retry-lock:focus {
+    outline: 3px solid #b6ffbd;
+    outline-offset: 3px;
+    background: #03fa35;
+    color: #000;
+}
+#guess-history {
+    max-height: 120px;
+    overflow-y: auto;
+    line-height: 1.5;
+}
+#puzzle-list a {
+    display: block;
+    padding: 8px 0;
+    border-bottom: 1px solid #174b24;
+}
+#puzzle-list a:focus-visible {
+    outline: 3px solid #b6ffbd;
+    outline-offset: 3px;
+}
+#terminal-dialog button
+{
+    appearance: none;
+    background-color: #000000;
+    color: #39ff14;
+    border: 1px solid #03fa35;
+    padding: 8px 16px;
+    font-family: monospace;
+    font-size: 14px;
+    cursor: pointer;
+}   
+@media (max-width: 700px) {
+    body {
+        min-height: 100vh;
+        min-height: 100dvh;
+        overflow-x: hidden;
+        overflow-y: auto;
+        padding:
+            calc(16px + env(safe-area-inset-top))
+            calc(16px + env(safe-area-inset-right))
+            calc(16px + env(safe-area-inset-bottom))
+            calc(16px + env(safe-area-inset-left));
+    }
+    body > h1 {
+        font-size: clamp(1.2rem, 6vw, 1.8rem);
+    }
+    body > p {
+        max-width: 100%;
+        overflow-wrap: anywhere;
+    }
+    #file-manager a {
+        display: block;
+        min-height: 48px;
+        padding: 12px 0;
+    }
+    #terminal-dialog {
+        width: calc(100vw - 24px);
+        max-width: none;
+        max-height: calc(100dvh - 24px);
+        padding: 16px;
+    }
+    #terminal-dialog.recording-view {
+        width: 100%;
+        height: 100vh;
+        height: 100dvh;
+        max-height: none;
+        padding:
+            calc(64px + env(safe-area-inset-top))
+            16px
+            calc(16px + env(safe-area-inset-bottom));
+    }
+    #terminal-dialog.recording-view > button {
+        top: calc(12px + env(safe-area-inset-top));
+        right: 16px;
+    }
+    #password-words {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+</style>
+ </head>
+ <body>
+    <div class="ambient-scene" aria-hidden="true">
+        <canvas id="ambient-snow"></canvas>
+    </div>
+    <h1>LUMI SYSTEM V01.0</h1>
+    <p>--------------------------------------------------------</p>
+    <p>lumi@station_trummis:~$</p>
+    <p id="system-status" role="status" aria-live="polite">SYSTEMSTATUS: ONLINE...</p>
+    <div id="file-manager">
+        <p>/home/lumi</p>
+        <p class="folder selected"><a href="#" onclick="openFolder('Documents'); return false;" >Documents/</a></p>
+        <p class="folder selected"><a href="#" onclick="openFolder('Recordings'); return false;" >Recordings/</a></p>
+        <p class="folder selected"><a href="#" onclick="openFolder('Puzzles'); return false;" >Puzzles/</a></p>
+        <p class="folder selected"><a href="#" onclick="openFolder('System'); return false;" >System/</a></p>
+    </div>
+<div id="terminal-dialog">
+    <canvas id="recording-glitch" aria-hidden="true"></canvas>
+    <h2>LUMI SYSTEM//FILEMANAGER</h2>
+    <p id="dialog-message">SYSTEMSTATUS: VÄNTAR...</p>
+    <div id="recordings-lock" style="display: none;">
+        <p>ARKIVET ÄR LÅST</p>
+        <p>Koden är felaktig. Välj rätt kod string för att komma vidare.</p>
+        <p id="lock-status" role="status" aria-live="polite"></p>
+        <div id="password-words"></div>
+        <div id="guess-history" aria-live="polite"></div>
+        <button id="retry-lock" type="button" style="display: none;">FÖRSÖK IGEN</button>
+    </div>
+    <div id="recordings-list"></div>
+    <div id="puzzle-list" style="display: none;">
+        <p>VÄLJ ETT PUSSEL:</p>
+        <p><a href="puzzles/index.html">01 // LABYRINTEN — NYCKELN</a></p>
+        <p><a href="puzzles/nissekod.html">02 // NISSEKOD — SÄKERHETSPORT</a></p>
+    </div>
+    <div id="recording-media"> </div>
+    <button onclick="closeDialog()">STÄNG</button>
+</div>
+<script>
+    (() => {
+        const canvas = document.getElementById('ambient-snow');
+        const context = canvas.getContext('2d');
+        const flakeShape = [
+            [3, 0], [1, 1], [3, 1], [5, 1],
+            [2, 2], [3, 2], [4, 2],
+            [0, 3], [1, 3], [2, 3], [3, 3], [4, 3], [5, 3], [6, 3],
+            [2, 4], [3, 4], [4, 4],
+            [1, 5], [3, 5], [5, 5],
+            [3, 6]
         ];
-        const player = { row: 4, column: 0 };
-        const key = { row: 3, column: 0 };
-        const door = { row: 0, column: 0 };
-        let hasKey = false;
-        let isComplete = false;
+        let width = 0;
+        let height = 0;
+        let flakes = [];
+        let previousTime = 0;
 
-        const board = document.getElementById("board");
-        const status = document.getElementById("status");
-
-        function resetGame() {
-            player.row = 4;
-            player.column = 0;
-            hasKey = false;
-            isComplete = false;
-            status.textContent = "Du är vid utgången. Hitta nyckeln!";
-            drawBoard();
+        function resizeCanvas() {
+            const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = Math.round(width * pixelRatio);
+            canvas.height = Math.round(height * pixelRatio);
+            context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+            flakes = Array.from({ length: 32 }, () => ({
+                x: Math.random() * width,
+                y: Math.random() * height,
+                speed: 8 + Math.random() * 12,
+                size: Math.random() < 0.72 ? 1 : 2,
+                opacity: 0.14 + Math.random() * 0.32,
+                phase: Math.random() * Math.PI * 2
+            }));
         }
 
-        function drawBoard() {
-            board.replaceChildren();
+        function drawFlake(flake, time) {
+            const fade = Math.min(1, flake.y / 50, (height - flake.y) / 70);
+            const x = flake.x + Math.sin(time * 0.00045 + flake.phase) * 9;
+            context.fillStyle = '#b6ffbd';
+            context.globalAlpha = flake.opacity * Math.max(0, fade);
+            for (const [pixelX, pixelY] of flakeShape) {
+                context.fillRect(
+                    Math.round(x + pixelX * flake.size),
+                    Math.round(flake.y + pixelY * flake.size),
+                    flake.size,
+                    flake.size
+                );
+            }
+        }
 
-            maze.forEach((row, rowIndex) => {
-                row.forEach((cell, columnIndex) => {
-                    const tile = document.createElement("div");
-                    tile.className = cell === "#" ? "tile wall" : "tile";
-                    const sprite = document.createElement("img");
-                    sprite.className = "sprite";
-
-                    if (player.row === rowIndex && player.column === columnIndex) {
-                        sprite.src = "assets/player.png";
-                        sprite.alt = "Spelaren";
-                        tile.appendChild(sprite);
-                    } else if (door.row === rowIndex && door.column === columnIndex) {
-                        sprite.src = "assets/exit.png";
-                        sprite.alt = isComplete ? "Öppen utgång" : "Utgång";
-                        tile.appendChild(sprite);
-                    } else if (!hasKey && key.row === rowIndex && key.column === columnIndex) {
-                        sprite.src = "assets/key.png";
-                        sprite.alt = "Nyckel";
-                        tile.appendChild(sprite);
+        function drawScene(time, delta) {
+            context.clearRect(0, 0, width, height);
+            flakes.forEach(flake => {
+                if (delta > 0) {
+                    flake.y += flake.speed * delta;
+                    if (flake.y > height + 8) {
+                        flake.y = -8;
+                        flake.x = Math.random() * width;
                     }
-
-                    board.appendChild(tile);
-                });
+                }
+                drawFlake(flake, time);
             });
+            context.globalAlpha = 1;
         }
 
-        function movePlayer(rowChange, columnChange) {
-            if (isComplete) {
-                return;
-            }
-
-            const nextRow = player.row + rowChange;
-            const nextColumn = player.column + columnChange;
-            const nextCell = maze[nextRow] && maze[nextRow][nextColumn];
-
-            if (!nextCell || nextCell === "#") {
-                status.textContent = "Vägen är blockerad. Prova en annan riktning.";
-                return;
-            }
-
-            if (nextRow === door.row && nextColumn === door.column && !hasKey) {
-                status.textContent = "Dörren är låst! Hitta nyckeln först.";
-                return;
-            }
-
-            player.row = nextRow;
-            player.column = nextColumn;
-
-            if (player.row === key.row && player.column === key.column && !hasKey) {
-                hasKey = true;
-                status.textContent = "Du hittade nyckeln! Gå till dörren.";
-            } else if (player.row === door.row && player.column === door.column) {
-                isComplete = true;
-                status.textContent = "Dörren är öppen! Du klarade pusslet!";
-            } else {
-                status.textContent = hasKey ? "Du har nyckeln. Hitta dörren!" : "Hitta nyckeln!";
-            }
-
-            drawBoard();
+        function animate(time) {
+            const delta = previousTime ? Math.min((time - previousTime) / 1000, 0.05) : 0;
+            previousTime = time;
+            drawScene(time, delta);
+            window.requestAnimationFrame(animate);
         }
 
-        document.addEventListener("keydown", (event) => {
-            const directions = {
-                ArrowUp: [-1, 0],
-                ArrowDown: [1, 0],
-                ArrowLeft: [0, -1],
-                ArrowRight: [0, 1]
-            };
-            const direction = directions[event.key];
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            drawScene(0, 0);
+        } else {
+            window.requestAnimationFrame(animate);
+        }
+    })();
+</script>
+<script>
+    const TEST_MODE = false; 
+    const recordings = [
+        { date:  "2026-11-29",
+            time: "23:57",
+            title: "Recording1",
+            message: "",
+            mediaType: "audio",
+            mediaFile: "Audio/Recording1.mp3"
+        },
+        { date:  "2026-12-01",
+            time: "02:49",
+            title: "Recording2",
+            message: "",
+            mediaType: "audio",
+            mediaFile: "Audio/Recording2.mp3"
+        },
+        { date: "2026-12-02",
+            time: "00:16",
+            title: "Recording3",
+            message: "",
+            mediaType: "audio",
+            mediaFile: "Audio/Recording 3.mp3"
+        },
+        {
+            date: "2026-12-03",
+            time: "05:45",
+            title: "Recording4",
+            message: "",
+            mediaType: "audio",
+            mediaFile: "Audio/Recording 4.mp3"
+        },
+        {
+            date: "2026-12-03",
+            time: "22:29",
+            title: "Recording5",
+            message: "",
+            mediaType: "audio",
+            mediaFile: "Audio/Recording5.mp3"
+        },
+        {
+            date: "2026-12-04",
+            time: "10:02",
+            title: "Recording6",
+            message: "",
+            mediaType: "audio",
+            mediaFile: "Audio/Recording6.mp3"
+        },
+        {
+            date: "2026-12-04",
+            time: "23:57",
+            title: "Recording7",
+            message: "",
+            mediaType: "audio",
+            mediaFile: "Audio/Recording7.mp3"
+        },
+        {
+            date: "2026-12-05",
+            time: "09:07",
+            title: "Recording8",
+            message: "",
+            mediaType: "audio",
+            mediaFile: "Audio/Recording8.mp3"
+        }
+    ];
+    const PASSWORD = '#%¤&>KOD<()=)()';
+    const passwordChoices = [
+        '!%&<<_JUL_<<&/)',
+        '#%¤&>KOD<()=)()',
+        '=)/¤<KRAFT>#¤%',
+        '()&¤&YULE>/(=)'
+    ];
+    const folderUnlockDates = {
+        Puzzles: new Date(2026, 11, 5),
+        Documents: new Date(2026, 11, 6)
+    };
+    const MAX_ATTEMPTS = 4;
+    let attemptsLeft = MAX_ATTEMPTS;
+    let recordingsUnlocked = false;
+    let activeAudioUrl = null;
+    let recordingGlitchCanvas = null;
+    let recordingGlitchContext = null;
+    let recordingGlitchFrame = null;
+    let recordingGlitchStreaks = [];
 
-            if (direction) {
-                event.preventDefault();
-                movePlayer(direction[0], direction[1]);
+    function resizeRecordingGlitchCanvas() {
+        const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+        recordingGlitchCanvas.width = Math.round(window.innerWidth * pixelRatio);
+        recordingGlitchCanvas.height = Math.round(window.innerHeight * pixelRatio);
+        recordingGlitchContext.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+    }
+
+    function addRecordingGlitchStreak(time) {
+        const width = window.innerWidth;
+        const length = 12 + Math.random() * width * 0.32;
+        recordingGlitchStreaks.push({
+            x: Math.random() * Math.max(0, width - length),
+            y: Math.random() * window.innerHeight,
+            width: length,
+            height: 1 + Math.floor(Math.random() * 3),
+            duration: 45 + Math.random() * 115,
+            opacity: 0.3 + Math.random() * 0.65,
+            color: Math.random() < 0.25 ? '#b6ffbd' : '#03fa35',
+            startedAt: time
+        });
+    }
+
+    function drawRecordingGlitches(time) {
+        const width = window.innerWidth;
+        const height = window.innerHeight;
+        recordingGlitchContext.clearRect(0, 0, width, height);
+
+        if (Math.random() < 0.035) {
+            addRecordingGlitchStreak(time);
+        }
+        if (Math.random() < 0.008) {
+            const burstSize = 2 + Math.floor(Math.random() * 3);
+            for (let index = 0; index < burstSize; index += 1) {
+                addRecordingGlitchStreak(time);
             }
+        }
+
+        recordingGlitchStreaks = recordingGlitchStreaks.filter(streak => {
+            const age = time - streak.startedAt;
+            if (age >= streak.duration) {
+                return false;
+            }
+
+            const fade = Math.min(1, age / 12, (streak.duration - age) / 28);
+            recordingGlitchContext.globalAlpha = streak.opacity * Math.max(0, fade);
+            recordingGlitchContext.fillStyle = streak.color;
+            recordingGlitchContext.fillRect(
+                Math.round(streak.x),
+                Math.round(streak.y),
+                Math.ceil(streak.width),
+                streak.height
+            );
+            return true;
+        });
+        recordingGlitchContext.globalAlpha = 1;
+        recordingGlitchFrame = window.requestAnimationFrame(drawRecordingGlitches);
+    }
+
+    function startRecordingGlitches() {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+            recordingGlitchFrame !== null) {
+            return;
+        }
+
+        recordingGlitchCanvas = document.getElementById('recording-glitch');
+        recordingGlitchContext = recordingGlitchCanvas.getContext('2d');
+        resizeRecordingGlitchCanvas();
+        window.addEventListener('resize', resizeRecordingGlitchCanvas);
+        recordingGlitchFrame = window.requestAnimationFrame(drawRecordingGlitches);
+    }
+
+    function stopRecordingGlitches() {
+        if (recordingGlitchFrame !== null) {
+            window.cancelAnimationFrame(recordingGlitchFrame);
+            recordingGlitchFrame = null;
+        }
+        window.removeEventListener('resize', resizeRecordingGlitchCanvas);
+        recordingGlitchStreaks = [];
+        if (recordingGlitchContext) {
+            recordingGlitchContext.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        }
+    }
+
+    function clearRecordingMedia() {
+        document.getElementById('recording-media').replaceChildren();
+
+        if (activeAudioUrl) {
+            URL.revokeObjectURL(activeAudioUrl);
+            activeAudioUrl = null;
+        }
+    }
+
+    function isFolderUnlocked(folderName, now = new Date()) {
+        const unlockDate = folderUnlockDates[folderName];
+        return !unlockDate || now >= unlockDate;
+    }
+
+    function showRecordingsLock() {
+        const lock = document.getElementById('recordings-lock');
+        const recordingsList = document.getElementById('recordings-list');
+        const dialogMessage = document.getElementById('dialog-message');
+        lock.style.display = 'block';
+        recordingsList.style.display = 'none';
+        dialogMessage.style.display = 'none';
+
+        if (attemptsLeft <= 0) {
+            document.getElementById('lock-status').textContent = 'SYSTEMET ÄR LÅST. Försök igen för att starta om.';
+            document.getElementById('retry-lock').style.display = 'inline-block';
+            drawPasswordChoices();
+        } else {
+            document.getElementById('lock-status').textContent = 'Försök Kvar: ' + attemptsLeft;
+            drawPasswordChoices();
+        }
+    }
+
+    function drawPasswordChoices() {
+        const choices = document.getElementById('password-words');
+        choices.innerHTML = '';
+
+        if (attemptsLeft <= 0 || recordingsUnlocked) {
+            return;
+        }
+
+        document.getElementById('retry-lock').style.display = 'none';
+        passwordChoices.forEach(word => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.textContent = word;
+            button.onclick = () => checkPassword(word);
+            choices.appendChild(button);
+        });
+    }
+
+    function checkPassword(guess) {
+        if (recordingsUnlocked || attemptsLeft <= 0) {
+            return;
+        }
+
+        if (guess === PASSWORD) {
+            recordingsUnlocked = true;
+            document.getElementById('recordings-lock').style.display = 'none';
+            document.getElementById('dialog-message').textContent = 'ÅTKOMST BEVILJAD. ARKIVET ÄR ÖPPET:';
+            document.getElementById('dialog-message').style.display = 'block';
+            openrecordings();
+            return;
+        }
+
+        attemptsLeft -= 1;
+        const likeness = guess.split('').filter((character, index) => character === PASSWORD[index]).length;
+        document.getElementById('lock-status').textContent =
+            'Koden är felaktig. ' + likeness + ' tecken står på rätt plats. Försök Kvar: ' + attemptsLeft;
+
+        const historyItem = document.createElement('p');
+        historyItem.textContent = guess + ' — RÄTT PLATS: ' + likeness;
+        document.getElementById('guess-history').prepend(historyItem);
+
+        if (attemptsLeft === 0) {
+            document.getElementById('password-words').innerHTML = '';
+            document.getElementById('lock-status').textContent = 'SYSTEMET ÄR LÅST. Försök igen för att starta om.';
+            document.getElementById('retry-lock').style.display = 'inline-block';
+            document.getElementById('retry-lock').focus();
+        }
+    }
+
+    document.getElementById('retry-lock').addEventListener('click', () => {
+        attemptsLeft = MAX_ATTEMPTS;
+        document.getElementById('guess-history').innerHTML = '';
+        showRecordingsLock();
+        document.querySelector('#password-words button').focus();
+    });
+
+    function openrecordings () {
+        const recordingsList = document.getElementById('recordings-list');
+        recordingsList.innerHTML = ''; 
+        recordingsList.style.display = 'block'; 
+        clearRecordingMedia();
+
+        const now = new Date();
+        const availableRecordings = recordings.filter(recording => {
+            const dateMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(recording.date);
+            const timeMatch = /^(\d{2}):(\d{2})$/.exec(recording.time);
+
+            if (!dateMatch || !timeMatch) {
+                throw new Error('Ogiltigt datum eller klockslag för inspelningen: ' + recording.title);
+            }
+
+            const year = Number(dateMatch[1]);
+            const month = Number(dateMatch[2]);
+            const day = Number(dateMatch[3]);
+            const hours = Number(timeMatch[1]);
+            const minutes = Number(timeMatch[2]);
+            const availableAt = new Date(year, month - 1, day, hours, minutes);
+
+            if (availableAt.getFullYear() !== year ||
+                availableAt.getMonth() !== month - 1 ||
+                availableAt.getDate() !== day ||
+                hours > 23 ||
+                minutes > 59) {
+                throw new Error('Ogiltigt datum eller klockslag för inspelningen: ' + recording.title);
+            }
+
+            return availableAt < now;
         });
 
-        document.getElementById("move-up").addEventListener("click", () => movePlayer(-1, 0));
-        document.getElementById("move-down").addEventListener("click", () => movePlayer(1, 0));
-        document.getElementById("move-left").addEventListener("click", () => movePlayer(0, -1));
-        document.getElementById("move-right").addEventListener("click", () => movePlayer(0, 1));
+        if (availableRecordings.length === 0) {
+            const emptyMessage = document.createElement('p');
+            emptyMessage.textContent = 'INGA INSPELNINGAR TILLGÄNGLIGA. ÅTERKOM NÄR NÄSTA TIDPUNKT HAR PASSERAT.';
+            recordingsList.appendChild(emptyMessage);
+            return;
+        }
 
-        window.addEventListener("pageshow", resetGame);
-    </script>
-</body>
-</html>
+        availableRecordings.forEach(recording => {
+            const recordingItem = document.createElement('p');
+            recordingItem.textContent = `${recording.date} ${recording.time} - ${recording.title}`;
+            recordingItem.style.cursor = 'pointer';
+            recordingItem.onclick = () => openRecording(recording);
+            recordingsList.appendChild(recordingItem);
+        });
+    }
+    async function openRecording(recording) {
+        document.getElementById('dialog-message').textContent =
+            recording.title + '\n' + recording.date + ' kl. ' + recording.time + '\n\n' + recording.message;
+        const dialog = document.getElementById('terminal-dialog');
+        const mediaContainer = document.getElementById('recording-media');
+        clearRecordingMedia();
+        document.getElementById('recordings-lock').style.display = 'none';
+        document.getElementById('recordings-list').style.display = 'none';
+        document.getElementById('dialog-message').style.display = 'block';  
+        if (recording.mediaType === 'audio' || recording.mediaType === 'video') {
+            const player = document.createElement(recording.mediaType);
+            player.controls = recording.mediaType !== 'audio';
+            player.style.width = '100%';
+            mediaContainer.appendChild(player);
+
+            if (recording.mediaType === 'audio') {
+                dialog.classList.add('recording-view');
+                dialog.style.display = 'flex';
+                startRecordingGlitches();
+                const audioStatus = document.createElement('p');
+                audioStatus.className = 'recording-status';
+                audioStatus.setAttribute('role', 'status');
+                audioStatus.setAttribute('aria-live', 'polite');
+                audioStatus.textContent = 'ANSLUTER TILL LJUDSIGNAL...';
+                mediaContainer.appendChild(audioStatus);
+
+                const playButton = document.createElement('button');
+                playButton.type = 'button';
+                playButton.className = 'recording-play';
+                playButton.textContent = '▶ SPELA';
+                playButton.setAttribute('aria-label', 'Spela upp inspelningen igen');
+                playButton.hidden = true;
+                playButton.addEventListener('click', async () => {
+                    if (!mediaContainer.contains(player)) {
+                        return;
+                    }
+
+                    player.currentTime = 0;
+                    try {
+                        await player.play();
+                        audioStatus.textContent = 'UPPSPELNING PÅGÅR.';
+                        playButton.textContent = '▶ SPELA OM';
+                    } catch (error) {
+                        audioStatus.textContent = 'UPPSPELNINGEN KUNDE INTE STARTA. FÖRSÖK IGEN.';
+                    }
+                });
+                mediaContainer.appendChild(playButton);
+                player.addEventListener('playing', () => {
+                    audioStatus.textContent = 'UPPSPELNING PÅGÅR.';
+                    playButton.textContent = '▶ SPELA OM';
+                    playButton.hidden = false;
+                });
+                player.addEventListener('error', () => {
+                    audioStatus.textContent = 'LJUDET KUNDE INTE SPELAS. KONTROLLERA LJUDKÄLLAN.';
+                }, { once: true });
+
+                try {
+                    const response = await fetch(recording.mediaFile);
+
+                    if (!response.ok) {
+                        throw new Error('HTTP ' + response.status);
+                    }
+
+                    const audioBlob = await response.blob();
+                    if (!mediaContainer.contains(player)) {
+                        return;
+                    }
+
+                    activeAudioUrl = URL.createObjectURL(audioBlob);
+                    player.src = activeAudioUrl;
+
+                    try {
+                        await player.play();
+                    } catch (error) {
+                        audioStatus.textContent = 'AUTOSPELNING BLOCKERAD. TRYCK PÅ SPELA.';
+                        playButton.hidden = false;
+                    }
+                } catch (error) {
+                    console.error('Kunde inte läsa inspelningen:', recording.mediaFile, error);
+                    audioStatus.textContent = 'LJUDFILEN KUNDE INTE LADDAS. KONTROLLERA ATT FILEN FINNS.';
+                }
+            } else {
+                player.src = recording.mediaFile;
+            }
+        }
+    }
+function openFolder(folderName) {
+    if (!isFolderUnlocked(folderName)) {
+        const unlockDate = folderUnlockDates[folderName];
+        const formattedDate = unlockDate.toLocaleDateString('sv-SE', {
+            day: 'numeric',
+            month: 'long'
+        });
+        document.getElementById('system-status').textContent =
+            'ÅTKOMST NEKAD. ' + folderName.toUpperCase() + ' ÖPPNAS ' + formattedDate + ' 2026.';
+        return;
+    }
+
+    document.getElementById('system-status').textContent = 'SYSTEMSTATUS: ONLINE...';
+    const dialog = document.getElementById('terminal-dialog');
+    dialog.classList.remove('recording-view');
+    stopRecordingGlitches();
+    dialog.style.display = 'block';
+    clearRecordingMedia();
+    document.getElementById('puzzle-list').style.display = 'none';
+    document.getElementById('recordings-list').style.display = 'none';
+
+    if (folderName === 'Puzzles') {
+        document.getElementById('recordings-lock').style.display = 'none';
+        document.getElementById('dialog-message').style.display = 'block';
+        document.getElementById('dialog-message').textContent = 'SYSTEMSTATUS: PUSSELARKIV ÖPPNAT.';
+        document.getElementById('puzzle-list').style.display = 'block';
+        document.querySelector('#puzzle-list a').focus();
+    } else if (folderName === 'Recordings') {
+        if (recordingsUnlocked) {
+            document.getElementById('recordings-lock').style.display = 'none';
+            document.getElementById('dialog-message').textContent = 'ÅTKOMST BEVILJAD. ARKIVET ÄR ÖPPET:';
+            document.getElementById('dialog-message').style.display = 'block';
+            openrecordings();
+        } else {
+            showRecordingsLock();
+            const firstChoice = document.getElementById('password-words').firstElementChild;
+            (firstChoice || document.getElementById('retry-lock')).focus();
+        }
+    } else {
+        document.getElementById('recordings-lock').style.display = 'none';
+        document.getElementById('recordings-list').style.display = 'none';
+        document.getElementById('recordings-list').innerHTML = '';
+        document.getElementById('dialog-message').style.display = 'block';
+        document.getElementById('dialog-message').textContent = 'SYSTEMSTATUS: ÖPPNAR ' + folderName + '...';
+    }
+    }
+function closeDialog() {
+    const dialog = document.getElementById('terminal-dialog');
+    dialog.style.display = 'none';
+    dialog.classList.remove('recording-view');
+    stopRecordingGlitches();
+    document.getElementById('puzzle-list').style.display = 'none';
+    clearRecordingMedia();
+}
+
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js')
+            .catch(error => console.error('Kunde inte registrera service worker:', error));
+    });
+}
+
+</script>
+ </body>
+    </html>
