@@ -434,6 +434,7 @@ a {
     const MAX_ATTEMPTS = 4;
     let attemptsLeft = MAX_ATTEMPTS;
     let recordingsUnlocked = false;
+    let recordingOpen = false;
     let activeAudioUrl = null;
     let recordingGlitchCanvas = null;
     let recordingGlitchContext = null;
@@ -660,6 +661,7 @@ a {
         });
     }
     async function openRecording(recording) {
+        recordingOpen = true;
         document.getElementById('dialog-message').textContent =
             recording.title + '\n' + recording.date + ' kl. ' + recording.time + '\n\n' + recording.message;
         const dialog = document.getElementById('terminal-dialog');
@@ -757,6 +759,7 @@ function openFolder(folderName) {
         return;
     }
 
+    recordingOpen = false;
     document.getElementById('system-status').textContent = 'SYSTEMSTATUS: ONLINE...';
     const dialog = document.getElementById('terminal-dialog');
     dialog.classList.remove('recording-view');
@@ -793,6 +796,20 @@ function openFolder(folderName) {
     }
 function closeDialog() {
     const dialog = document.getElementById('terminal-dialog');
+
+    if (recordingOpen) {
+        recordingOpen = false;
+        dialog.classList.remove('recording-view');
+        dialog.style.display = 'block';
+        stopRecordingGlitches();
+        clearRecordingMedia();
+        document.getElementById('dialog-message').textContent =
+            'ÅTKOMST BEVILJAD. ARKIVET ÄR ÖPPET:';
+        document.getElementById('dialog-message').style.display = 'block';
+        document.getElementById('recordings-list').style.display = 'block';
+        return;
+    }
+
     dialog.style.display = 'none';
     dialog.classList.remove('recording-view');
     stopRecordingGlitches();
