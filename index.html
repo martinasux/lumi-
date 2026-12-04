@@ -169,14 +169,30 @@ a {
     overflow-y: auto;
     line-height: 1.5;
 }
-#puzzle-list a {
+#puzzle-list a,
+#documents-list a {
     display: block;
     padding: 8px 0;
     border-bottom: 1px solid #174b24;
 }
-#puzzle-list a:focus-visible {
+#puzzle-list a:focus-visible,
+#documents-list a:focus-visible {
     outline: 3px solid #b6ffbd;
     outline-offset: 3px;
+}
+#fluffisarna {
+    max-width: 560px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+#fluffisarna h3,
+#fluffisarna h4 {
+    line-height: 1.3;
+}
+#fluffisarna img {
+    display: block;
+    width: 100%;
+    height: auto;
 }
 #terminal-dialog button
 {
@@ -272,6 +288,27 @@ a {
         <p><a href="puzzles/index.html">01 // LABYRINTEN — NYCKELN</a></p>
         <p><a href="puzzles/nissekod.html">02 // NISSEKOD — SÄKERHETSPORT</a></p>
     </div>
+    <div id="documents-list" style="display: none;">
+        <p>VÄLJ ETT DOKUMENT:</p>
+        <p><a href="#" onclick="openFluffisarna(); return false;">01 // FLUFFISARNA</a></p>
+    </div>
+    <article id="fluffisarna" style="display: none;">
+        <h3 tabindex="-1">FLUFFISARNA</h3>
+        <p>ZOOLOGISKT FÄLTREGISTER // FÄLTFORSKARE: LUMI</p>
+        <p>Jag har undersökt två mycket intressanta fluffisar. Forskningen bedrivs på säkert avstånd och med stor respekt för tassar.</p>
+        <h4>EXEMPLAR 001 – DEN STORA VITA FARAN</h4>
+        <img src="fluffisarna-001.png" alt="Gröna pixelkatter i olika poser, en med julkula">
+        <p>Den första fluffisen uppmärksammades av Kent redan 2022. Den är vit, mindre fluffig och ganska sur. Den verkar vara trött, ständigt hungrig och lite grinig – ett mycket krävande forskningsobjekt.</p>
+        <p>Trots sin bistra uppsyn tycker den mycket om sin familj, särskilt mamman.</p>
+        <p>FÄLTOBSERVATION: När matskålen är tom ökar faran. Jag rekommenderar påfyllning.</p>
+        <h4>EXEMPLAR 002 – DEN FLUFFIGA VIRVELVINDEN</h4>
+        <img src="fluffisarna-002.png" alt="Fyra gröna fluffiga pixelkatter i olika poser">
+        <p>Den nya fluffisen upptäcktes av mig, Lumi, den 1 december 2026. Det är en nyfiken och busig Ragdoll-korsning som är glad, lekfull och full av energi.</p>
+        <p>Den retas gärna med den äldre fluffisen och älskar att jaga klot. Jag misstänker att kloten inte har en chans.</p>
+        <p>FÄLTOBSERVATION: Virvelvinden kan dyka upp mycket snabbt. Den äldre fluffisen ser inte alltid lika imponerad ut som jag.</p>
+        <p>VARNING: Julgranen verkar vara i fara. Särskilt de hängande kloten bör betraktas som utsatta.</p>
+        <p>// SLUT PÅ RAPPORTEN – LUMI</p>
+    </article>
     <div id="recording-media"> </div>
     <button onclick="closeDialog()">STÄNG</button>
 </div>
@@ -435,6 +472,7 @@ a {
     let attemptsLeft = MAX_ATTEMPTS;
     let recordingsUnlocked = false;
     let recordingOpen = false;
+    let documentOpen = false;
     let activeAudioUrl = null;
     let recordingGlitchCanvas = null;
     let recordingGlitchContext = null;
@@ -760,6 +798,7 @@ function openFolder(folderName) {
     }
 
     recordingOpen = false;
+    documentOpen = false;
     document.getElementById('system-status').textContent = 'SYSTEMSTATUS: ONLINE...';
     const dialog = document.getElementById('terminal-dialog');
     dialog.classList.remove('recording-view');
@@ -768,8 +807,16 @@ function openFolder(folderName) {
     clearRecordingMedia();
     document.getElementById('puzzle-list').style.display = 'none';
     document.getElementById('recordings-list').style.display = 'none';
+    document.getElementById('documents-list').style.display = 'none';
+    document.getElementById('fluffisarna').style.display = 'none';
 
-    if (folderName === 'Puzzles') {
+    if (folderName === 'Documents') {
+        document.getElementById('recordings-lock').style.display = 'none';
+        document.getElementById('dialog-message').style.display = 'block';
+        document.getElementById('dialog-message').textContent = 'SYSTEMSTATUS: DOKUMENTARKIV ÖPPNAT.';
+        document.getElementById('documents-list').style.display = 'block';
+        document.querySelector('#documents-list a').focus();
+    } else if (folderName === 'Puzzles') {
         document.getElementById('recordings-lock').style.display = 'none';
         document.getElementById('dialog-message').style.display = 'block';
         document.getElementById('dialog-message').textContent = 'SYSTEMSTATUS: PUSSELARKIV ÖPPNAT.';
@@ -794,8 +841,27 @@ function openFolder(folderName) {
         document.getElementById('dialog-message').textContent = 'SYSTEMSTATUS: ÖPPNAR ' + folderName + '...';
     }
     }
+function openFluffisarna() {
+    documentOpen = true;
+    document.getElementById('documents-list').style.display = 'none';
+    document.getElementById('dialog-message').style.display = 'none';
+    document.getElementById('fluffisarna').style.display = 'block';
+    document.getElementById('terminal-dialog').scrollTop = 0;
+    document.querySelector('#fluffisarna h3').focus();
+}
+
 function closeDialog() {
     const dialog = document.getElementById('terminal-dialog');
+
+    if (documentOpen) {
+        documentOpen = false;
+        document.getElementById('fluffisarna').style.display = 'none';
+        document.getElementById('dialog-message').style.display = 'block';
+        document.getElementById('documents-list').style.display = 'block';
+        dialog.scrollTop = 0;
+        document.querySelector('#documents-list a').focus();
+        return;
+    }
 
     if (recordingOpen) {
         recordingOpen = false;
@@ -814,6 +880,7 @@ function closeDialog() {
     dialog.classList.remove('recording-view');
     stopRecordingGlitches();
     document.getElementById('puzzle-list').style.display = 'none';
+    document.getElementById('documents-list').style.display = 'none';
     clearRecordingMedia();
 }
 

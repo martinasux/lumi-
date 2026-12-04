@@ -1,7 +1,9 @@
-const CACHE_NAME = 'lumi-pwa-v1';
+const CACHE_NAME = 'lumi-pwa-v2';
 const APP_SHELL = [
     './',
     './index.html',
+    './fluffisarna-001.png',
+    './fluffisarna-002.png',
     './manifest.webmanifest',
     './icons/icon-192.png',
     './icons/icon-512.png',
