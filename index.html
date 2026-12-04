@@ -270,7 +270,7 @@ a {
     <div id="puzzle-list" style="display: none;">
         <p>VÄLJ ETT PUSSEL:</p>
         <p><a href="puzzles/index.html">01 // LABYRINTEN — NYCKELN</a></p>
-        <p><a href="puzzles/nissekod.html">02 // NISSEKOD — SÄKERHETSPORT</a></p>
+        <p id="nissekod-entry" hidden><a href="puzzles/nissekod.html">02 // NISSEKOD — SÄKERHETSPORT</a></p>
     </div>
     <div id="recording-media"> </div>
     <button onclick="closeDialog()">STÄNG</button>
@@ -538,6 +538,10 @@ a {
         return !unlockDate || now >= unlockDate;
     }
 
+    function updateNissekodEntryVisibility(now = new Date()) {
+        document.getElementById('nissekod-entry').hidden = now < new Date(2026, 11, 6);
+    }
+
     function showRecordingsLock() {
         const lock = document.getElementById('recordings-lock');
         const recordingsList = document.getElementById('recordings-list');
@@ -770,6 +774,7 @@ function openFolder(folderName) {
     document.getElementById('recordings-list').style.display = 'none';
 
     if (folderName === 'Puzzles') {
+        updateNissekodEntryVisibility();
         document.getElementById('recordings-lock').style.display = 'none';
         document.getElementById('dialog-message').style.display = 'block';
         document.getElementById('dialog-message').textContent = 'SYSTEMSTATUS: PUSSELARKIV ÖPPNAT.';
