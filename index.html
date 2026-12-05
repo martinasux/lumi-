@@ -837,7 +837,6 @@ function openFolder(folderName) {
         document.getElementById('documents-list').style.display = 'block';
         document.querySelector('#documents-list a').focus();
     } else if (folderName === 'Puzzles') {
-    if (folderName === 'Puzzles') {
         updateNissekodEntryVisibility();
         document.getElementById('recordings-lock').style.display = 'none';
         document.getElementById('dialog-message').style.display = 'block';
@@ -862,7 +861,7 @@ function openFolder(folderName) {
         document.getElementById('dialog-message').style.display = 'block';
         document.getElementById('dialog-message').textContent = 'SYSTEMSTATUS: ÖPPNAR ' + folderName + '...';
     }
-    }
+}
 function openFluffisarna() {
     documentOpen = true;
     document.getElementById('documents-list').style.display = 'none';

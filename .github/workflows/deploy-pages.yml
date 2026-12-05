@@ -31,8 +31,7 @@ jobs:
       - name: Prepare website files
         run: |
           mkdir -p _site/puzzles/assets
-          cp index.html manifest.webmanifest service-worker.js fluffisarna-001.png fluffisarna-002.png _site/
-          cp index.html manifest.webmanifest service-worker.js julkatter.png _site/
+          cp index.html manifest.webmanifest service-worker.js fluffisarna-001.png fluffisarna-002.png julkatter.png _site/
           cp -R Audio icons _site/
           cp puzzles/index.html puzzles/nissekod.html _site/puzzles/
           cp puzzles/assets/player.png puzzles/assets/exit.png puzzles/assets/key.png puzzles/assets/door-reward.png _site/puzzles/assets/
