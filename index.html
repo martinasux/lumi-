@@ -286,7 +286,7 @@ a {
     <div id="puzzle-list" style="display: none;">
         <p>VÄLJ ETT PUSSEL:</p>
         <p><a href="puzzles/index.html">01 // LABYRINTEN — NYCKELN</a></p>
-        <p><a href="puzzles/nissekod.html">02 // NISSEKOD — SÄKERHETSPORT</a></p>
+        <p id="nissekod-entry" hidden><a href="puzzles/nissekod.html">02 // NISSEKOD — SÄKERHETSPORT</a></p>
     </div>
     <div id="documents-list" style="display: none;">
         <p>VÄLJ ETT DOKUMENT:</p>
@@ -450,11 +450,27 @@ a {
         },
         {
             date: "2026-12-05",
-            time: "09:07",
+            time: "05:00",
             title: "Recording8",
             message: "",
             mediaType: "audio",
             mediaFile: "Audio/Recording8.mp3"
+        },
+        {
+            date: "2026-12-06",
+            time: "07:00",
+            title: "Recording9",
+            message: "",
+            mediaType: "audio",
+            mediaFile: "Audio/Recording9.mp3"
+        },
+          {
+            date: "2026-12-06",
+            time: "09:50",
+            title: "Recording9",
+            message: "",
+            mediaType: "audio",
+            mediaFile: "Audio/Recording10.mp3"
         }
     ];
     const PASSWORD = '#%¤&>KOD<()=)()';
@@ -576,6 +592,10 @@ a {
         return !unlockDate || now >= unlockDate;
     }
 
+    function updateNissekodEntryVisibility(now = new Date()) {
+        document.getElementById('nissekod-entry').hidden = now < new Date(2026, 11, 6);
+    }
+
     function showRecordingsLock() {
         const lock = document.getElementById('recordings-lock');
         const recordingsList = document.getElementById('recordings-list');
@@ -680,7 +700,7 @@ a {
                 throw new Error('Ogiltigt datum eller klockslag för inspelningen: ' + recording.title);
             }
 
-            return availableAt < now;
+            return availableAt <= now;
         });
 
         if (availableRecordings.length === 0) {
@@ -817,6 +837,8 @@ function openFolder(folderName) {
         document.getElementById('documents-list').style.display = 'block';
         document.querySelector('#documents-list a').focus();
     } else if (folderName === 'Puzzles') {
+    if (folderName === 'Puzzles') {
+        updateNissekodEntryVisibility();
         document.getElementById('recordings-lock').style.display = 'none';
         document.getElementById('dialog-message').style.display = 'block';
         document.getElementById('dialog-message').textContent = 'SYSTEMSTATUS: PUSSELARKIV ÖPPNAT.';

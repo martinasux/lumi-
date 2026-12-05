@@ -1,4 +1,5 @@
 const CACHE_NAME = 'lumi-pwa-v2';
+const CACHE_NAME = 'lumi-pwa-v3';
 const APP_SHELL = [
     './',
     './index.html',
@@ -13,6 +14,7 @@ const APP_SHELL = [
     './puzzles/assets/player.png',
     './puzzles/assets/exit.png',
     './puzzles/assets/key.png',
+    './puzzles/assets/door-reward.png',
     './Audio/Recording1.mp3',
     './Audio/Recording2.mp3',
     './Audio/Recording 3.mp3',
@@ -20,7 +22,8 @@ const APP_SHELL = [
     './Audio/Recording5.mp3',
     './Audio/Recording6.mp3',
     './Audio/Recording7.mp3',
-    './Audio/Recording8.mp3'
+    './Audio/Recording8.mp3',
+    './Audio/Recording9.mp3'
 ];
 
 self.addEventListener('install', event => {
