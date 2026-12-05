@@ -413,11 +413,19 @@ a {
         },
         {
             date: "2026-12-05",
-            time: "09:07",
+            time: "05:00",
             title: "Recording8",
             message: "",
             mediaType: "audio",
             mediaFile: "Audio/Recording8.mp3"
+        },
+        {
+            date: "2026-12-06",
+            time: "07:00",
+            title: "Recording9",
+            message: "",
+            mediaType: "audio",
+            mediaFile: "Audio/Recording9.mp3"
         }
     ];
     const PASSWORD = '#%¤&>KOD<()=)()';
@@ -646,7 +654,7 @@ a {
                 throw new Error('Ogiltigt datum eller klockslag för inspelningen: ' + recording.title);
             }
 
-            return availableAt < now;
+            return availableAt <= now;
         });
 
         if (availableRecordings.length === 0) {
