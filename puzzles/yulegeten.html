@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LUMI // NYCKELN — Yulegeten</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        :root {
+            color-scheme: dark;
+            font-family: "Lucida Console", Consolas, monospace;
+            color: #03fa35;
+            background: #000;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            padding: clamp(20px, 5vw, 56px);
+            display: grid;
+            place-items: center;
+        }
+
+        main {
+            width: min(100%, 760px);
+            padding: clamp(20px, 4vw, 36px);
+            border: 2px solid #03fa35;
+            background: #000;
+        }
+
+        h1 {
+            margin-top: 0;
+            font-size: clamp(1.5rem, 4vw, 2.4rem);
+        }
+
+        .instructions,
+        #status {
+            font-size: clamp(1rem, 2.3vw, 1.25rem);
+            line-height: 1.6;
+        }
+
+        #status {
+            min-height: 3.2em;
+            margin-bottom: 20px;
+            color: #b6ffbd;
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(48px, 78px));
+            grid-template-rows: repeat(5, minmax(48px, 78px));
+            gap: 5px;
+            width: fit-content;
+            margin: 0 auto 24px;
+        }
+
+        .tile {
+            display: grid;
+            place-items: center;
+            border: 2px solid #174b24;
+            background: #07140a;
+            font-size: clamp(1.5rem, 5vw, 2.5rem);
+        }
+
+        .wall {
+            border-color: #24422b;
+            background: #193020;
+        }
+
+        .sprite {
+            grid-area: 1 / 1;
+            width: 82%;
+            height: 82%;
+            object-fit: contain;
+            image-rendering: pixelated;
+        }
+
+        .key-under-goat {
+            width: 58%;
+            height: 58%;
+            align-self: end;
+        }
+
+        .goat {
+            width: 94%;
+            height: 94%;
+        }
+
+        .goat-hop {
+            animation: goat-hop 650ms steps(3, end);
+        }
+
+        @keyframes goat-hop {
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-18%);
+            }
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(3, 76px);
+            grid-template-rows: repeat(2, 60px);
+            justify-content: center;
+            gap: 8px;
+        }
+
+        button {
+            border: 2px solid #03fa35;
+            border-radius: 0;
+            color: #03fa35;
+            background: #000;
+            font: inherit;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        button:hover,
+        button:focus-visible {
+            outline: 3px solid #b6ffbd;
+            outline-offset: 3px;
+            color: #000;
+            background: #03fa35;
+        }
+
+        button:disabled {
+            cursor: wait;
+        }
+
+        #move-up {
+            grid-column: 2;
+        }
+
+        #move-left {
+            grid-column: 1;
+            grid-row: 2;
+        }
+
+        #move-down {
+            grid-column: 2;
+            grid-row: 2;
+        }
+
+        #move-right {
+            grid-column: 3;
+            grid-row: 2;
+        }
+
+        .hint {
+            margin-bottom: 0;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+
+        #reward-dialog {
+            max-width: min(96vw, 900px);
+            max-height: 96vh;
+            padding: 16px;
+            border: 2px solid #03fa35;
+            color: #03fa35;
+            background: #000;
+        }
+
+        #reward-dialog::backdrop {
+            background: rgba(0, 0, 0, 0.92);
+        }
+
+        #reward-dialog[open] {
+            display: grid;
+            justify-items: end;
+        }
+
+        #reward-image {
+            max-width: 100%;
+            max-height: calc(86vh - 120px);
+            object-fit: contain;
+        }
+
+        .reward-message {
+            justify-self: stretch;
+            margin: 8px 0 0;
+            font-size: clamp(1rem, 2.2vw, 1.25rem);
+            line-height: 1.6;
+        }
+
+        #close-reward {
+            min-height: 48px;
+            margin-bottom: 12px;
+            padding: 8px 16px;
+            font-size: 1rem;
+        }
+
+        @media (max-width: 420px) {
+            .board {
+                grid-template-columns: repeat(5, minmax(42px, 1fr));
+                grid-template-rows: repeat(5, minmax(42px, 1fr));
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>LUMI // NYCKELN</h1>
+        <p class="instructions">Hitta nyckeln och ta dig sedan till dörren. Piltangenterna eller knapparna styr Lumi.</p>
+        <p id="status" role="status" aria-live="polite">Hitta nyckeln. Dörren väntar!</p>
+
+        <div class="board" id="board" role="img" aria-label="En liten labyrint med Lumi, Yulegeten, en nyckel och en dörr"></div>
+
+        <div class="controls" aria-label="Rörelsekontroller">
+            <button id="move-up" type="button" aria-label="Gå upp">↑</button>
+            <button id="move-left" type="button" aria-label="Gå vänster">←</button>
+            <button id="move-down" type="button" aria-label="Gå ner">↓</button>
+            <button id="move-right" type="button" aria-label="Gå höger">→</button>
+        </div>
+        <p class="hint">Yulegeten vaktar nyckeln. Det borde gå att övertala den...</p>
+    </main>
+
+    <dialog id="reward-dialog" aria-label="Belöning">
+        <button id="close-reward" type="button">STÄNG</button>
+        <img id="reward-image" src="assets/goat-reward.png" alt="Yulegeten vaktar nyckeln i snön">
+        <p class="reward-message">Det var MIN nyckel först. Det var bättre på min tid innan tomten skämde bort varenda människa</p>
+    </dialog>
+
+    <script>
+        const maze = [
+            [".", "#", "#", "#", "#"],
+            [".", ".", ".", ".", "#"],
+            ["#", "#", "#", ".", "#"],
+            ["K", ".", ".", ".", "#"],
+            ["S", "#", "#", "#", "#"]
+        ];
+        const player = { row: 4, column: 0 };
+        const key = { row: 3, column: 0 };
+        const door = { row: 0, column: 0 };
+        const goat = { row: key.row, column: key.column + 1 };
+        let hasKey = false;
+        let isComplete = false;
+        let goatSitting = true;
+        let goatVisible = false;
+        let goatIsMoving = false;
+
+        const board = document.getElementById("board");
+        const status = document.getElementById("status");
+        const rewardDialog = document.getElementById("reward-dialog");
+        const closeRewardButton = document.getElementById("close-reward");
+        const moveButtons = document.querySelectorAll(".controls button");
+
+        function returnHome() {
+            window.location.href = "../index.html";
+        }
+
+        function resetGame() {
+            player.row = 4;
+            player.column = 0;
+            goat.row = key.row;
+            goat.column = key.column + 1;
+            hasKey = false;
+            isComplete = false;
+            goatSitting = true;
+            goatVisible = false;
+            goatIsMoving = false;
+            status.textContent = "Hitta nyckeln. Dörren väntar!";
+            drawBoard();
+        }
+
+        function addSprite(tile, src, alt, className = "") {
+            const sprite = document.createElement("img");
+            sprite.className = `sprite ${className}`.trim();
+            sprite.src = src;
+            sprite.alt = alt;
+            tile.appendChild(sprite);
+        }
+
+        function drawBoard() {
+            board.replaceChildren();
+
+            maze.forEach((row, rowIndex) => {
+                row.forEach((cell, columnIndex) => {
+                    const tile = document.createElement("div");
+                    tile.className = cell === "#" ? "tile wall" : "tile";
+
+                    if (player.row === rowIndex && player.column === columnIndex) {
+                        addSprite(tile, "assets/player.png", "Lumi");
+                    } else if (door.row === rowIndex && door.column === columnIndex) {
+                        addSprite(tile, "assets/exit.png", isComplete ? "Öppen dörr" : "Dörr");
+                    } else if (goatSitting && key.row === rowIndex && key.column === columnIndex) {
+                        addSprite(tile, "assets/key.png", "Nyckel under Yulegeten", "key-under-goat");
+                        addSprite(tile, "assets/goat-key.png", "Yulegeten sitter på nyckeln", "goat");
+                    } else if (goatVisible && goat.row === rowIndex && goat.column === columnIndex) {
+                        addSprite(tile, "assets/goat-key.png", "Yulegeten hoppar åt sidan", "goat goat-hop");
+                    } else if (!hasKey && key.row === rowIndex && key.column === columnIndex) {
+                        addSprite(tile, "assets/key.png", "Nyckel");
+                    }
+
+                    board.appendChild(tile);
+                });
+            });
+        }
+
+        function moveGoatAside() {
+            goatIsMoving = true;
+            moveButtons.forEach((button) => {
+                button.disabled = true;
+            });
+            status.textContent = "Nä nä! Den här nyckeln är MIN!";
+
+            window.setTimeout(() => {
+                goatSitting = false;
+                goatVisible = true;
+                status.textContent = "Yulegeten muttrar och hoppar åt sidan...";
+                drawBoard();
+
+                window.setTimeout(() => {
+                    goatVisible = false;
+                    goatIsMoving = false;
+                    moveButtons.forEach((button) => {
+                        button.disabled = false;
+                    });
+                    drawBoard();
+                }, 650);
+            }, 550);
+        }
+
+        function movePlayer(rowChange, columnChange) {
+            if (isComplete || goatIsMoving) {
+                return;
+            }
+
+            const nextRow = player.row + rowChange;
+            const nextColumn = player.column + columnChange;
+            const nextCell = maze[nextRow] && maze[nextRow][nextColumn];
+
+            if (!nextCell || nextCell === "#") {
+                status.textContent = "Vägen är blockerad. Prova en annan riktning.";
+                return;
+            }
+
+            if (nextRow === door.row && nextColumn === door.column && !hasKey) {
+                status.textContent = "Dörren är låst! Hitta nyckeln först.";
+                return;
+            }
+
+            if (goatSitting && nextRow === key.row && nextColumn === key.column) {
+                moveGoatAside();
+                return;
+            }
+
+            player.row = nextRow;
+            player.column = nextColumn;
+
+            if (player.row === key.row && player.column === key.column && !hasKey) {
+                hasKey = true;
+                status.textContent = "Du fick nyckeln! Skynda till dörren!";
+            } else if (player.row === door.row && player.column === door.column) {
+                isComplete = true;
+                status.textContent = "Dörren är öppen! Du klarade pusslet!";
+                rewardDialog.showModal();
+                closeRewardButton.focus();
+            } else {
+                status.textContent = hasKey ? "Du har nyckeln. Hitta dörren!" : "Hitta nyckeln. Dörren väntar!";
+            }
+
+            drawBoard();
+        }
+
+        document.addEventListener("keydown", (event) => {
+            const directions = {
+                ArrowUp: [-1, 0],
+                ArrowDown: [1, 0],
+                ArrowLeft: [0, -1],
+                ArrowRight: [0, 1]
+            };
+            const direction = directions[event.key];
+
+            if (direction) {
+                event.preventDefault();
+                movePlayer(direction[0], direction[1]);
+            }
+        });
+
+        document.getElementById("move-up").addEventListener("click", () => movePlayer(-1, 0));
+        document.getElementById("move-down").addEventListener("click", () => movePlayer(1, 0));
+        document.getElementById("move-left").addEventListener("click", () => movePlayer(0, -1));
+        document.getElementById("move-right").addEventListener("click", () => movePlayer(0, 1));
+        closeRewardButton.addEventListener("click", returnHome);
+        rewardDialog.addEventListener("cancel", (event) => {
+            event.preventDefault();
+            returnHome();
+        });
+
+        window.addEventListener("pageshow", resetGame);
+    </script>
+</body>
+</html>
