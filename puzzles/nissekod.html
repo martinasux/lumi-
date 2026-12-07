@@ -111,6 +111,70 @@
             font-size: 1.2rem;
         }
 
+        .answer-words {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px 20px;
+            margin: 20px 0;
+        }
+
+        .answer-word {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+
+        .answer-letter {
+            width: 2ch;
+            min-width: 24px;
+            padding: 4px 0;
+            border: 0;
+            border-bottom: 2px solid #03fa35;
+            border-radius: 0;
+            color: #b6ffbd;
+            background: #000;
+            font: inherit;
+            font-size: 1.2rem;
+            text-align: center;
+            text-transform: uppercase;
+        }
+
+        .answer-letter:focus-visible {
+            outline: 2px solid #b6ffbd;
+            outline-offset: 3px;
+        }
+
+        #check-answer,
+        #close-reward {
+            padding: 8px 12px;
+            font-size: 0.9rem;
+        }
+
+        #reward-dialog {
+            width: min(96vw, 800px);
+            max-height: 96vh;
+            padding: 16px;
+            border: 2px solid #03fa35;
+            color: #03fa35;
+            background: #000;
+        }
+
+        #reward-dialog::backdrop {
+            background: rgba(0, 0, 0, 0.92);
+        }
+
+        #reward-image {
+            display: block;
+            width: 100%;
+            max-height: 70vh;
+            object-fit: contain;
+        }
+
+        .reward-answer {
+            text-align: center;
+            font-size: 1.25rem;
+        }
+
         .back-link {
             display: inline-flex;
             align-items: center;
@@ -145,24 +209,111 @@
 
         <section id="language" aria-labelledby="language-title" hidden>
             <h2 id="language-title">NISSEKOD // SYSTEMFIL</h2>
-            <p>Varje tal står för en bokstav. Läs nissemeddelandet med hjälp av alfabetet.</p>
+            <p>Varje tal står för en bokstav. Läs nissemeddelandet med hjälp av alfabetet och skriv en bokstav i varje ruta.</p>
             <p id="alphabet">01=A 02=B 03=C 04=D 05=E 06=F 07=G 08=H 09=I 10=J<br>
                 11=K 12=L 13=M 14=N 15=O 16=P 17=Q 18=R 19=S 20=T<br>
                 21=U 22=V 23=W 24=X 25=Y 26=Z 27=Å 28=Ä 29=Ö</p>
-            <p>NISSEMEDDELANDE: <span class="message-code">02-01-11-01 / 11-18-25-04-04-11-01-11-19-08-21-19</span></p>
-            <p>AVKODAT: BAKA KRYDDKAKSHUS</p>
+            <p>NISSEMEDDELANDE: <span class="message-code">02-01-11-01 / 11-18-25-04-04-11-01-11-15-18</span></p>
+            <form id="answer-form">
+                <div id="answer-words" class="answer-words" aria-label="Ditt avkodade meddelande"></div>
+                <button id="check-answer" type="submit">KONTROLLERA SVAR</button>
+                <p id="answer-status" role="status" aria-live="polite"></p>
+            </form>
         </section>
 
         <a class="back-link" href="../index.html">[ESC] ÅTER TILL LUMI SYSTEM</a>
     </main>
 
+    <dialog id="reward-dialog" aria-label="Nissemeddelandet är löst">
+        <button id="close-reward" type="button">STÄNG</button>
+        <img id="reward-image" src="assets/nissekod-reward.png" alt="En nisse drömmer om kakor">
+        <p class="reward-answer">BAKA KRYDDKAKOR</p>
+    </dialog>
+
     <script>
         const CODE = "2412";
+        const ANSWER = "BAKAKRYDDKAKOR";
         const keypad = document.getElementById("keypad");
         const codeDisplay = document.getElementById("code-display");
         const status = document.getElementById("status");
         const language = document.getElementById("language");
+        const answerForm = document.getElementById("answer-form");
+        const answerWords = document.getElementById("answer-words");
+        const answerStatus = document.getElementById("answer-status");
+        const rewardDialog = document.getElementById("reward-dialog");
+        const closeReward = document.getElementById("close-reward");
         let enteredCode = "";
+
+        [4, 10].forEach((length, wordIndex) => {
+            const word = document.createElement("div");
+            word.className = "answer-word";
+            for (let index = 0; index < length; index++) {
+                const input = document.createElement("input");
+                input.className = "answer-letter";
+                input.type = "text";
+                input.maxLength = 1;
+                input.autocomplete = "off";
+                input.setAttribute("aria-label", `Ord ${wordIndex + 1}, bokstav ${index + 1}`);
+                word.appendChild(input);
+            }
+            answerWords.appendChild(word);
+        });
+        const answerInputs = Array.from(answerWords.querySelectorAll("input"));
+
+        answerWords.addEventListener("focusin", (event) => {
+            event.target.select();
+        });
+
+        answerWords.addEventListener("input", (event) => {
+            const input = event.target;
+            input.value = input.value.toLocaleUpperCase("sv-SE").replace(/[^A-ZÅÄÖ]/g, "");
+            if (input.value) {
+                const nextInput = answerInputs[answerInputs.indexOf(input) + 1];
+                if (nextInput) nextInput.focus();
+            }
+            answerStatus.textContent = "";
+        });
+
+        answerWords.addEventListener("keydown", (event) => {
+            const index = answerInputs.indexOf(event.target);
+            if (event.key === "Backspace" && !event.target.value && index > 0) {
+                event.preventDefault();
+                answerInputs[index - 1].focus();
+                answerInputs[index - 1].value = "";
+            } else if (event.key === "ArrowLeft" && index > 0) {
+                event.preventDefault();
+                answerInputs[index - 1].focus();
+            } else if (event.key === "ArrowRight" && index < answerInputs.length - 1) {
+                event.preventDefault();
+                answerInputs[index + 1].focus();
+            }
+        });
+
+        answerWords.addEventListener("paste", (event) => {
+            event.preventDefault();
+            const letters = event.clipboardData.getData("text").toLocaleUpperCase("sv-SE").replace(/[^A-ZÅÄÖ]/g, "");
+            const start = answerInputs.indexOf(event.target);
+            for (let index = 0; index < letters.length && start + index < answerInputs.length; index++) {
+                answerInputs[start + index].value = letters[index];
+            }
+            if (letters.length) {
+                answerInputs[Math.min(start + letters.length, answerInputs.length - 1)].focus();
+                answerStatus.textContent = "";
+            }
+        });
+
+        answerForm.addEventListener("submit", (event) => {
+            event.preventDefault();
+            if (answerInputs.map((input) => input.value).join("") === ANSWER) {
+                answerStatus.textContent = "RÄTT! NISSEMEDDELANDET ÄR LÖST.";
+                rewardDialog.showModal();
+                closeReward.focus();
+            } else {
+                answerStatus.textContent = "Inte riktigt rätt. Försök igen!";
+            }
+        });
+
+        closeReward.addEventListener("click", () => rewardDialog.close());
 
         function updateCode() {
             codeDisplay.textContent = enteredCode.padEnd(4, "-");
@@ -179,6 +330,7 @@
             if (enteredCode === CODE) {
                 language.hidden = false;
                 status.textContent = "ÅTKOMST BEVILJAD. NISSEALFABETET ÄR AVKODAT.";
+                answerInputs[0].focus();
             } else {
                 status.textContent = "FEL KOD. Läs ledtråden och försök igen.";
                 enteredCode = "";
@@ -243,6 +395,9 @@
         });
 
         document.addEventListener("keydown", (event) => {
+            if (event.target.closest("#answer-form") || rewardDialog.open) {
+                return;
+            }
             if (/^\d$/.test(event.key)) {
                 enterDigit(event.key);
             } else if (event.key === "Backspace") {
@@ -256,6 +411,9 @@
         window.addEventListener("pageshow", () => {
             enteredCode = "";
             language.hidden = true;
+            answerForm.reset();
+            answerStatus.textContent = "";
+            if (rewardDialog.open) rewardDialog.close();
             status.textContent = "SYSTEMET VÄNTAR PÅ KOD...";
             updateCode();
             keypad.querySelector("button").focus();

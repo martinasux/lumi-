@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lumi-pwa-v5';
+const CACHE_NAME = 'lumi-pwa-v6';
 const APP_SHELL = [
     './',
     './index.html',
@@ -13,6 +13,7 @@ const APP_SHELL = [
     './puzzles/assets/exit.png',
     './puzzles/assets/key.png',
     './puzzles/assets/door-reward.png',
+    './puzzles/assets/nissekod-reward.png',
     './Audio/Recording1.mp3',
     './Audio/Recording2.mp3',
     './Audio/Recording 3.mp3',
