@@ -1,8 +1,10 @@
-const CACHE_NAME = 'lumi-pwa-v6';
+const CACHE_NAME = 'lumi-pwa-v7';
 const APP_SHELL = [
     './',
     './index.html',
     './julkatter.png',
+    './puzzles/assets/yulegeten-plug.png',
+    './puzzles/assets/yulegeten-sigil.png',
     './manifest.webmanifest',
     './icons/icon-192.png',
     './icons/icon-512.png',

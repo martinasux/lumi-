@@ -197,6 +197,217 @@ a {
     width: 100%;
     height: auto;
 }
+#yulegeten-alert {
+    display: grid;
+    grid-template-columns: minmax(100px, 160px) minmax(0, 1fr);
+    gap: 16px;
+    align-items: center;
+    max-width: 720px;
+    margin: 20px 0;
+    padding: 16px;
+    border: 2px solid #03fa35;
+    background: #000;
+}
+#yulegeten-alert[hidden],
+#yulegeten-sabotage[hidden] {
+    display: none;
+}
+#yulegeten-alert img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+#yulegeten-alert h2,
+#yulegeten-sabotage h2 {
+    margin-top: 0;
+}
+.story-power-status {
+    color: #b6ffbd;
+    font-weight: bold;
+    animation: story-blink 1.4s steps(2, end) infinite;
+}
+.story-power-status::before {
+    content: "● ";
+    color: #ff6b6b;
+}
+.story-power-status.is-restored {
+    color: #03fa35;
+    animation: none;
+}
+.story-power-status.is-restored::before {
+    color: #03fa35;
+}
+#yulegeten-alert button,
+#yulegeten-sabotage button {
+    min-height: 48px;
+    margin-top: 8px;
+    border: 2px solid #03fa35;
+    color: #03fa35;
+    background: #000;
+    font: inherit;
+    padding: 10px 14px;
+}
+#yulegeten-alert button:focus-visible,
+#yulegeten-sabotage button:focus-visible,
+#goat-code:focus-visible {
+    outline: 3px solid #b6ffbd;
+    outline-offset: 3px;
+}
+#terminal-dialog.story-view {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    transform: none;
+    padding: max(20px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
+    border: 0;
+    overflow-y: auto;
+}
+#terminal-dialog.story-view > :not(#yulegeten-sabotage):not(button) {
+    display: none !important;
+}
+#terminal-dialog.story-view > button {
+    position: fixed;
+    top: max(12px, env(safe-area-inset-top));
+    right: max(12px, env(safe-area-inset-right));
+    z-index: 2;
+    min-height: 48px;
+}
+#yulegeten-sabotage {
+    width: min(100%, 720px);
+    margin: 30px auto 0;
+    padding: 12px 0 24px;
+    line-height: 1.55;
+}
+.story-equipment {
+    margin: 16px 0;
+    padding: 12px;
+    border: 1px solid #03fa35;
+    background: #061008;
+}
+.story-equipment-status {
+    color: #ff8585;
+    font-weight: bold;
+}
+.story-equipment-status::before {
+    content: "● ";
+}
+.story-equipment.is-restored {
+    animation: story-power-up 900ms ease-out;
+}
+.story-equipment.is-restored .story-equipment-status {
+    color: #03fa35;
+}
+.story-equipment.is-restored .story-equipment-status::before {
+    content: "● ";
+}
+.story-paper {
+    margin: 18px 0;
+    padding: 18px;
+    color: #302719;
+    background: #e8d8a9;
+    border: 5px double #96835a;
+    box-shadow: 3px 4px 0 rgba(0, 0, 0, 0.55);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.05rem;
+}
+.story-paper p {
+    margin: 0 0 12px;
+}
+.story-paper p:last-child {
+    margin-bottom: 0;
+}
+.story-location {
+    font-family: 'Lucida Console', Consolas, monospace;
+    font-size: 0.9rem;
+    font-weight: bold;
+}
+.story-clue-signature {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 18px 0;
+}
+.story-sigil {
+    display: grid;
+    flex: 0 0 112px;
+    min-height: 112px;
+    place-items: center;
+    width: 112px;
+    height: 112px;
+    border: 1px solid #03fa35;
+    background: #000;
+    object-fit: contain;
+    image-rendering: pixelated;
+}
+.story-sigil-caption {
+    margin: 0;
+    color: #b6ffbd;
+}
+.story-code-form {
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid #174b24;
+}
+#goat-code {
+    display: block;
+    width: min(100%, 260px);
+    min-height: 64px;
+    margin-top: 8px;
+    padding: 8px 14px;
+    border: 2px solid #03fa35;
+    border-radius: 0;
+    color: #03fa35;
+    background: #000;
+    font: inherit;
+    font-size: 1.8rem;
+    letter-spacing: 0.55em;
+    text-align: center;
+}
+#goat-code::placeholder {
+    color: #568b5d;
+    opacity: 1;
+}
+#goat-code-submit {
+    min-width: 180px;
+}
+#goat-code-status {
+    min-height: 3em;
+    color: #b6ffbd;
+}
+#goat-code-countdown {
+    min-height: 1.5em;
+    color: #b6ffbd;
+}
+#goat-code-status[data-kind="success"] {
+    color: #03fa35;
+}
+#goat-code-status[data-kind="error"] {
+    color: #ffd1d1;
+}
+.story-restored-status {
+    display: none;
+    color: #03fa35;
+    font-weight: bold;
+}
+.story-equipment.is-restored ~ .story-restored-status {
+    display: block;
+}
+@keyframes story-blink {
+    50% { opacity: 0.55; }
+}
+@keyframes story-power-up {
+    0% { box-shadow: 0 0 0 rgba(3, 250, 53, 0); }
+    45% { box-shadow: 0 0 22px rgba(3, 250, 53, 0.9); }
+    100% { box-shadow: 0 0 0 rgba(3, 250, 53, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .story-power-status,
+    .story-equipment.is-restored {
+        animation: none;
+    }
+}
 #terminal-dialog button
 {
     appearance: none;
@@ -255,6 +466,16 @@ a {
     #password-words {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+    #yulegeten-alert {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    #yulegeten-alert img {
+        width: min(100%, 320px);
+        justify-self: center;
+    }
+    .story-clue-signature {
+        align-items: flex-start;
+    }
 }
 </style>
  </head>
@@ -266,6 +487,15 @@ a {
     <p>--------------------------------------------------------</p>
     <p>lumi@station_trummis:~$</p>
     <p id="system-status" role="status" aria-live="polite">SYSTEMSTATUS: ONLINE...</p>
+    <section id="yulegeten-alert" aria-labelledby="yulegeten-alert-title" hidden>
+        <img src="puzzles/assets/yulegeten-plug.png" alt="Yulegeten håller i den utdragna kontakten">
+        <div>
+            <h2 id="yulegeten-alert-title">PORTALUTRUSTNINGEN HAR SLUTAT FUNGERA</h2>
+            <p id="yulegeten-alert-status" class="story-power-status">STRÖM SAKNAS · ANSLUTNINGEN ÄR BRUTEN</p>
+            <p id="yulegeten-alert-message">Lumis utrustning har tappat ström.</p>
+            <button type="button" onclick="openYulegetenSabotage()">ÖPPNA LEDTRÅDEN</button>
+        </div>
+    </section>
     <div id="file-manager">
         <p>/home/lumi</p>
         <p class="folder selected"><a href="#" onclick="openFolder('Documents'); return false;" >Documents/</a></p>
@@ -322,6 +552,33 @@ a {
         <p>Verkar vara en ganska sur gammal typ. Påstår att julen var mycket bättre förr. Hm. Kanske har den faktiskt en poäng? Men varför blir han så irriterad av virvelvinden?</p>
         <img src="yulegeten.png" alt="Yulegeten står bredvid en julgran">
     </article>
+    <section id="yulegeten-sabotage" role="dialog" aria-modal="true" aria-labelledby="yulegeten-story-title" hidden>
+        <h2 id="yulegeten-story-title">YULEGETENS SABOTAGE</h2>
+        <div id="goat-equipment" class="story-equipment">
+            <span id="goat-equipment-status" class="story-equipment-status" role="status" aria-live="polite">STATUS: STRÖM SAKNAS · ANSLUTNINGEN ÄR BRUTEN</span>
+        </div>
+        <p>Yulegeten har brutit strömmen till Lumis portalutrustning. Appen fungerar som vanligt.</p>
+        <article class="story-paper" aria-label="Meddelande från Yulegeten">
+            <p>Människorna har glömt hur det var förr.</p>
+            <p>De tror att julen handlar om ljus och paket. Hmpf!</p>
+            <p>Jag har lämnat en liten påminnelse åt er.</p>
+            <p>Visa att ni minns.</p>
+            <p>– Yulegeten</p>
+        </article>
+        <p class="story-location">NÄSTA SPÅR: VALLBY FRILUFTSMUSEUM · JULMARKNAD PÅ SÖNDAGAR</p>
+        <div class="story-clue-signature">
+            <img class="story-sigil" src="puzzles/assets/yulegeten-sigil.png" alt="Yulegetens gröna pixliga sigill med get, diamant och kors">
+            <p class="story-sigil-caption">Leta efter samma sigill på den fysiska lappen.</p>
+        </div>
+        <form id="goat-code-form" class="story-code-form">
+            <label for="goat-code">Hittat lappen? Skriv de fyra siffrorna:</label>
+            <input id="goat-code" name="code" type="text" inputmode="numeric" autocomplete="off" placeholder="_ _ _ _" aria-describedby="goat-code-status">
+            <button id="goat-code-submit" type="submit">PROVA KODEN</button>
+            <p id="goat-code-status" role="status" aria-live="polite"></p>
+            <p id="goat-code-countdown" aria-hidden="true"></p>
+        </form>
+        <p id="story-restored-status" class="story-restored-status">UTRUSTNINGEN FUNGERAR IGEN. Nya fältloggar visas här när Lumi lägger till dem.</p>
+    </section>
     <div id="recording-media"> </div>
     <button onclick="closeDialog()">STÄNG</button>
 </div>
@@ -574,11 +831,200 @@ a {
     let recordingsUnlocked = false;
     let recordingOpen = false;
     let documentOpen = false;
+    let storyOpen = false;
     let activeAudioUrl = null;
     let recordingGlitchCanvas = null;
     let recordingGlitchContext = null;
     let recordingGlitchFrame = null;
     let recordingGlitchStreaks = [];
+    const GOAT_STORY_UNLOCK = '202612130900';
+    const GOAT_STORY_TEST_MODE = new URLSearchParams(window.location.search).get('storyTest') === '1';
+    const GOAT_STORY_STATE_KEY = 'lumi-yulegeten-story-state-v1' +
+        (GOAT_STORY_TEST_MODE ? '-test' : '');
+    let goatStoryState = loadGoatStoryState();
+
+    function loadGoatStoryState() {
+        try {
+            const savedState = JSON.parse(localStorage.getItem(GOAT_STORY_STATE_KEY) || '{}');
+            return {
+                attempts: Number.isInteger(savedState.attempts) && savedState.attempts >= 0
+                    ? Math.min(savedState.attempts, 2)
+                    : 0,
+                lockedUntil: Number.isFinite(savedState.lockedUntil) ? savedState.lockedUntil : 0,
+                restored: savedState.restored === true
+            };
+        } catch (error) {
+            console.error('Kunde inte läsa berättelsens sparade status:', error);
+            return { attempts: 0, lockedUntil: 0, restored: false };
+        }
+    }
+
+    function saveGoatStoryState() {
+        try {
+            localStorage.setItem(GOAT_STORY_STATE_KEY, JSON.stringify(goatStoryState));
+        } catch (error) {
+            console.error('Kunde inte spara berättelsens status:', error);
+        }
+    }
+
+    function isGoatStoryActive(now = new Date()) {
+        if (GOAT_STORY_TEST_MODE) {
+            return true;
+        }
+
+        const parts = new Intl.DateTimeFormat('sv-SE', {
+            timeZone: 'Europe/Stockholm',
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
+            hourCycle: 'h23'
+        }).formatToParts(now);
+        const stockholmTime = parts
+            .filter(part => part.type !== 'literal')
+            .map(part => part.value)
+            .join('');
+        return stockholmTime >= GOAT_STORY_UNLOCK;
+    }
+
+    function updateGoatStoryVisibility() {
+        const alert = document.getElementById('yulegeten-alert');
+        const systemStatus = document.getElementById('system-status');
+        const alertTitle = document.getElementById('yulegeten-alert-title');
+        const alertStatus = document.getElementById('yulegeten-alert-status');
+        const alertMessage = document.getElementById('yulegeten-alert-message');
+        const alertButton = document.querySelector('#yulegeten-alert button');
+        const active = isGoatStoryActive();
+        alert.hidden = !active;
+        if (active && !goatStoryState.restored) {
+            systemStatus.textContent = 'SYSTEMSTATUS: PORTALUTRUSTNINGEN SAKNAR STRÖM...';
+            alertTitle.textContent = 'PORTALUTRUSTNINGEN HAR SLUTAT FUNGERA';
+            alertStatus.classList.remove('is-restored');
+            alertStatus.textContent = 'STRÖM SAKNAS · ANSLUTNINGEN ÄR BRUTEN';
+            alertMessage.textContent = 'Lumis utrustning har tappat ström.';
+            alertButton.textContent = 'ÖPPNA LEDTRÅDEN';
+        } else if (active) {
+            systemStatus.textContent = 'SYSTEMSTATUS: PORTALUTRUSTNINGEN ÄR ÅTERSTÄLLD.';
+            alertTitle.textContent = 'PORTALUTRUSTNINGEN ÄR IGÅNG';
+            alertStatus.classList.add('is-restored');
+            alertStatus.textContent = 'ANSLUTNINGEN ÅTERSTÄLLD · UTRUSTNINGEN ÄR IGÅNG';
+            alertMessage.textContent = 'Lumis utrustning fungerar igen.';
+            alertButton.textContent = 'VISA LEDTRÅDEN';
+        }
+        updateGoatStoryEquipment();
+    }
+
+    function updateGoatStoryEquipment() {
+        const equipment = document.getElementById('goat-equipment');
+        const status = document.getElementById('goat-equipment-status');
+        const form = document.getElementById('goat-code-form');
+        const restoredMessage = document.getElementById('story-restored-status');
+        if (goatStoryState.restored) {
+            equipment.classList.add('is-restored');
+            status.textContent = 'STATUS: ANSLUTNING ÅTERSTÄLLD · UTRUSTNINGEN ÄR IGÅNG';
+            form.hidden = true;
+            restoredMessage.style.display = 'block';
+        } else {
+            equipment.classList.remove('is-restored');
+            status.textContent = 'STATUS: STRÖM SAKNAS · ANSLUTNINGEN ÄR BRUTEN';
+            form.hidden = false;
+            restoredMessage.style.display = 'none';
+        }
+        updateGoatCodeLockStatus();
+    }
+
+    function openYulegetenSabotage() {
+        if (!isGoatStoryActive()) {
+            return;
+        }
+        storyOpen = true;
+        recordingOpen = false;
+        documentOpen = false;
+        const dialog = document.getElementById('terminal-dialog');
+        dialog.classList.remove('recording-view');
+        dialog.classList.add('story-view');
+        dialog.style.display = 'block';
+        document.getElementById('yulegeten-sabotage').hidden = false;
+        updateGoatStoryEquipment();
+        const codeInput = document.getElementById('goat-code');
+        if (!goatStoryState.restored && !codeInput.disabled) {
+            codeInput.focus();
+        } else {
+            dialog.querySelector('button').focus();
+        }
+    }
+
+    function updateGoatCodeLockStatus() {
+        const input = document.getElementById('goat-code');
+        const button = document.getElementById('goat-code-submit');
+        const status = document.getElementById('goat-code-status');
+        const countdown = document.getElementById('goat-code-countdown');
+        if (!input || !button || !status || !countdown || goatStoryState.restored) {
+            return;
+        }
+        const remainingMs = goatStoryState.lockedUntil - Date.now();
+        const isLocked = remainingMs > 0;
+        input.disabled = isLocked;
+        button.disabled = isLocked;
+        if (isLocked) {
+            const seconds = Math.ceil(remainingMs / 1000);
+            const minutes = Math.floor(seconds / 60);
+            const remainder = seconds % 60;
+            countdown.textContent = `Prova igen om ${minutes}:${String(remainder).padStart(2, '0')}.`;
+        } else if (goatStoryState.lockedUntil) {
+            goatStoryState.attempts = 0;
+            goatStoryState.lockedUntil = 0;
+            saveGoatStoryState();
+            status.textContent = 'Nu kan du prova igen. Titta på lappen en gång till!';
+            countdown.textContent = '';
+        } else {
+            countdown.textContent = '';
+        }
+    }
+
+    document.getElementById('goat-code-form').addEventListener('submit', event => {
+        event.preventDefault();
+        updateGoatCodeLockStatus();
+        if (goatStoryState.restored || goatStoryState.lockedUntil > Date.now()) {
+            return;
+        }
+
+        const status = document.getElementById('goat-code-status');
+        const guess = document.getElementById('goat-code').value.trim().toUpperCase();
+        if (!/^\d{4}$/.test(guess)) {
+            status.dataset.kind = 'error';
+            status.textContent = 'Skriv de fyra siffrorna från lappen.';
+            return;
+        }
+
+        if (guess === '1807') {
+            goatStoryState.restored = true;
+            saveGoatStoryState();
+            status.dataset.kind = 'success';
+            status.textContent = 'RÄTT! Utrustningen startar igen!';
+            updateGoatStoryEquipment();
+            updateGoatStoryVisibility();
+            return;
+        }
+
+        goatStoryState.attempts += 1;
+        status.dataset.kind = 'error';
+        if (goatStoryState.attempts >= 3) {
+            goatStoryState.lockedUntil = Date.now() + 2 * 60 * 1000;
+            status.textContent = 'Inte riktigt. Ta en paus i två minuter och titta på lappen igen.';
+        } else {
+            const remainingAttempts = 3 - goatStoryState.attempts;
+            status.textContent = `Inte riktigt – titta på lappen igen. Försök kvar: ${remainingAttempts}.`;
+        }
+        document.getElementById('goat-code').value = '';
+        saveGoatStoryState();
+        updateGoatCodeLockStatus();
+    });
+
+    updateGoatStoryVisibility();
+    window.setInterval(updateGoatStoryVisibility, 5000);
+    window.setInterval(updateGoatCodeLockStatus, 1000);
 
     function resizeRecordingGlitchCanvas() {
         const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
@@ -904,9 +1350,11 @@ function openFolder(folderName) {
 
     recordingOpen = false;
     documentOpen = false;
+    storyOpen = false;
     document.getElementById('system-status').textContent = 'SYSTEMSTATUS: ONLINE...';
     const dialog = document.getElementById('terminal-dialog');
     dialog.classList.remove('recording-view');
+    dialog.classList.remove('story-view');
     stopRecordingGlitches();
     dialog.style.display = 'block';
     clearRecordingMedia();
@@ -915,6 +1363,7 @@ function openFolder(folderName) {
     document.getElementById('documents-list').style.display = 'none';
     document.getElementById('fluffisarna').style.display = 'none';
     document.getElementById('yulegeten-document').style.display = 'none';
+    document.getElementById('yulegeten-sabotage').hidden = true;
 
     if (folderName === 'Documents') {
         document.getElementById('recordings-lock').style.display = 'none';
@@ -968,6 +1417,15 @@ function openYulegetenDocument() {
 
 function closeDialog() {
     const dialog = document.getElementById('terminal-dialog');
+
+    if (storyOpen) {
+        storyOpen = false;
+        document.getElementById('yulegeten-sabotage').hidden = true;
+        dialog.style.display = 'none';
+        dialog.classList.remove('story-view');
+        document.querySelector('#yulegeten-alert button').focus();
+        return;
+    }
 
     if (documentOpen) {
         documentOpen = false;
