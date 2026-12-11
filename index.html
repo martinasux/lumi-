@@ -910,7 +910,7 @@ a {
         const alertMessage = document.getElementById('yulegeten-alert-message');
         const alertButton = document.querySelector('#yulegeten-alert button');
         const active = isGoatStoryActive();
-        alert.hidden = !active;
+        alert.hidden = !active || goatStoryState.restored;
         if (active && !goatStoryState.restored) {
             systemStatus.textContent = 'SYSTEMSTATUS: PORTALUTRUSTNINGEN SAKNAR STRÖM...';
             alertTitle.textContent = 'PORTALUTRUSTNINGEN HAR SLUTAT FUNGERA';
@@ -919,12 +919,7 @@ a {
             alertMessage.textContent = 'Lumis utrustning har tappat ström.';
             alertButton.textContent = 'ÖPPNA LEDTRÅDEN';
         } else if (active) {
-            systemStatus.textContent = 'SYSTEMSTATUS: PORTALUTRUSTNINGEN ÄR ÅTERSTÄLLD.';
-            alertTitle.textContent = 'PORTALUTRUSTNINGEN ÄR IGÅNG';
-            alertStatus.classList.add('is-restored');
-            alertStatus.textContent = 'ANSLUTNINGEN ÅTERSTÄLLD · UTRUSTNINGEN ÄR IGÅNG';
-            alertMessage.textContent = 'Lumis utrustning fungerar igen.';
-            alertButton.textContent = 'VISA LEDTRÅDEN';
+            systemStatus.textContent = 'SYSTEMSTATUS: ONLINE...';
         }
         updateGoatStoryEquipment();
     }
