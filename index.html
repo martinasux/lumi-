@@ -205,7 +205,6 @@ a {
     max-width: 720px;
     margin: 20px 0;
     padding: 16px;
-    border: 2px solid #03fa35;
     background: #000;
 }
 #yulegeten-alert[hidden],
@@ -282,9 +281,7 @@ a {
 }
 .story-equipment {
     margin: 16px 0;
-    padding: 12px;
-    border: 1px solid #03fa35;
-    background: #061008;
+    background: #000;
 }
 .story-equipment-status {
     color: #ff8585;
@@ -304,12 +301,8 @@ a {
 }
 .story-paper {
     margin: 18px 0;
-    padding: 18px;
-    color: #302719;
-    background: #e8d8a9;
-    border: 5px double #96835a;
-    box-shadow: 3px 4px 0 rgba(0, 0, 0, 0.55);
-    font-family: Georgia, "Times New Roman", serif;
+    color: #03fa35;
+    background: #000;
     font-size: 1.05rem;
 }
 .story-paper p {
@@ -317,11 +310,6 @@ a {
 }
 .story-paper p:last-child {
     margin-bottom: 0;
-}
-.story-location {
-    font-family: 'Lucida Console', Consolas, monospace;
-    font-size: 0.9rem;
-    font-weight: bold;
 }
 .story-clue-signature {
     display: flex;
@@ -336,19 +324,12 @@ a {
     place-items: center;
     width: 112px;
     height: 112px;
-    border: 1px solid #03fa35;
     background: #000;
     object-fit: contain;
     image-rendering: pixelated;
 }
-.story-sigil-caption {
-    margin: 0;
-    color: #b6ffbd;
-}
 .story-code-form {
     margin-top: 22px;
-    padding-top: 18px;
-    border-top: 1px solid #174b24;
 }
 #goat-code {
     display: block;
@@ -557,18 +538,15 @@ a {
         <div id="goat-equipment" class="story-equipment">
             <span id="goat-equipment-status" class="story-equipment-status" role="status" aria-live="polite">STATUS: STRÖM SAKNAS · ANSLUTNINGEN ÄR BRUTEN</span>
         </div>
-        <p>Yulegeten har brutit strömmen till Lumis portalutrustning. Appen fungerar som vanligt.</p>
+        <p>Yulegeten har brutit strömmen till Lumis portalutrustning.</p>
         <article class="story-paper" aria-label="Meddelande från Yulegeten">
             <p>Människorna har glömt hur det var förr.</p>
             <p>De tror att julen handlar om ljus och paket. Hmpf!</p>
             <p>Jag har lämnat en liten påminnelse åt er.</p>
             <p>Visa att ni minns.</p>
-            <p>– Yulegeten</p>
         </article>
-        <p class="story-location">NÄSTA SPÅR: VALLBY FRILUFTSMUSEUM · JULMARKNAD PÅ SÖNDAGAR</p>
         <div class="story-clue-signature">
             <img class="story-sigil" src="puzzles/assets/yulegeten-sigil.png" alt="Yulegetens gröna pixliga sigill med get, diamant och kors">
-            <p class="story-sigil-caption">Leta efter samma sigill på den fysiska lappen.</p>
         </div>
         <form id="goat-code-form" class="story-code-form">
             <label for="goat-code">Hittat lappen? Skriv de fyra siffrorna:</label>
