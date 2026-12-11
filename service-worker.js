@@ -5,6 +5,7 @@ const APP_SHELL = [
     './julkatter.png',
     './puzzles/assets/yulegeten-plug.png',
     './puzzles/assets/yulegeten-sigil.png',
+    './puzzles/assets/yulegeten-restored.png',
     './manifest.webmanifest',
     './icons/icon-192.png',
     './icons/icon-512.png',

@@ -273,11 +273,42 @@ a {
     z-index: 2;
     min-height: 48px;
 }
+#terminal-dialog.story-view.is-restored > button {
+    display: none;
+}
 #yulegeten-sabotage {
     width: min(100%, 720px);
     margin: 30px auto 0;
     padding: 12px 0 24px;
     line-height: 1.55;
+}
+#yulegeten-sabotage.is-restored > :not(#goat-story-success) {
+    display: none !important;
+}
+.story-success[hidden] {
+    display: none;
+}
+.story-success {
+    display: grid;
+    justify-items: center;
+    gap: 20px;
+    width: 100%;
+    min-height: min(70vh, 640px);
+    align-content: center;
+    text-align: center;
+}
+.story-success h2 {
+    margin: 0;
+    color: #03fa35;
+}
+.story-success img {
+    display: block;
+    width: min(100%, 420px);
+    max-height: 45vh;
+    object-fit: contain;
+}
+.story-success button {
+    min-width: 150px;
 }
 .story-equipment {
     margin: 16px 0;
@@ -538,7 +569,7 @@ a {
         <div id="goat-equipment" class="story-equipment">
             <span id="goat-equipment-status" class="story-equipment-status" role="status" aria-live="polite">STATUS: STRÖM SAKNAS · ANSLUTNINGEN ÄR BRUTEN</span>
         </div>
-        <p>Yulegeten har brutit strömmen till Lumis portalutrustning.</p>
+        <p>Yulegeten drog ur kontakten till Lumis portalutrustning.</p>
         <article class="story-paper" aria-label="Meddelande från Yulegeten">
             <p>Människorna har glömt hur det var förr.</p>
             <p>De tror att julen handlar om ljus och paket. Hmpf!</p>
@@ -556,6 +587,11 @@ a {
             <p id="goat-code-countdown" aria-hidden="true"></p>
         </form>
         <p id="story-restored-status" class="story-restored-status">UTRUSTNINGEN FUNGERAR IGEN. Nya fältloggar visas här när Lumi lägger till dem.</p>
+        <section id="goat-story-success" class="story-success" aria-labelledby="goat-story-success-title" hidden>
+            <h2 id="goat-story-success-title">STRÖMMEN ÅTERSTÄLLD</h2>
+            <img src="puzzles/assets/yulegeten-restored.png" alt="Yulegeten har återställt strömmen genom att sätta i kontakten">
+            <button type="button" onclick="closeDialog()">STÄNG</button>
+        </section>
     </section>
     <div id="recording-media"> </div>
     <button onclick="closeDialog()">STÄNG</button>
@@ -898,13 +934,22 @@ a {
         const status = document.getElementById('goat-equipment-status');
         const form = document.getElementById('goat-code-form');
         const restoredMessage = document.getElementById('story-restored-status');
+        const story = document.getElementById('yulegeten-sabotage');
+        const dialog = document.getElementById('terminal-dialog');
+        const successMessage = document.getElementById('goat-story-success');
         if (goatStoryState.restored) {
             equipment.classList.add('is-restored');
+            story.classList.add('is-restored');
+            dialog.classList.add('is-restored');
+            successMessage.hidden = false;
             status.textContent = 'STATUS: ANSLUTNING ÅTERSTÄLLD · UTRUSTNINGEN ÄR IGÅNG';
             form.hidden = true;
             restoredMessage.style.display = 'block';
         } else {
             equipment.classList.remove('is-restored');
+            story.classList.remove('is-restored');
+            dialog.classList.remove('is-restored');
+            successMessage.hidden = true;
             status.textContent = 'STATUS: STRÖM SAKNAS · ANSLUTNINGEN ÄR BRUTEN';
             form.hidden = false;
             restoredMessage.style.display = 'none';
@@ -926,7 +971,9 @@ a {
         document.getElementById('yulegeten-sabotage').hidden = false;
         updateGoatStoryEquipment();
         const codeInput = document.getElementById('goat-code');
-        if (!goatStoryState.restored && !codeInput.disabled) {
+        if (goatStoryState.restored) {
+            document.querySelector('#goat-story-success button').focus();
+        } else if (!codeInput.disabled) {
             codeInput.focus();
         } else {
             dialog.querySelector('button').focus();
