@@ -198,14 +198,18 @@ a {
     height: auto;
 }
 #yulegeten-alert {
-    display: grid;
-    grid-template-columns: minmax(100px, 160px) minmax(0, 1fr);
+    position: fixed;
+    inset: 0;
+    z-index: 1100;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
     gap: 16px;
     align-items: center;
-    max-width: 720px;
-    margin: 20px 0;
-    padding: 16px;
+    overflow-y: auto;
+    padding: max(20px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
     background: #000;
+    text-align: center;
 }
 #yulegeten-alert[hidden],
 #yulegeten-sabotage[hidden] {
@@ -213,7 +217,7 @@ a {
 }
 #yulegeten-alert img {
     display: block;
-    width: 100%;
+    width: min(100%, 300px);
     height: auto;
 }
 #yulegeten-sabotage h2 {
@@ -261,6 +265,7 @@ a {
     padding: max(20px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
     border: 0;
     overflow-y: auto;
+    z-index: 1101;
 }
 #terminal-dialog.story-view > :not(#yulegeten-sabotage):not(button) {
     display: none !important;
@@ -480,13 +485,6 @@ a {
     #password-words {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-    #yulegeten-alert {
-        grid-template-columns: minmax(0, 1fr);
-    }
-    #yulegeten-alert img {
-        width: min(100%, 320px);
-        justify-self: center;
-    }
 }
 </style>
  </head>
@@ -498,7 +496,7 @@ a {
     <p>--------------------------------------------------------</p>
     <p>lumi@station_trummis:~$</p>
     <p id="system-status" role="status" aria-live="polite">SYSTEMSTATUS: ONLINE...</p>
-    <section id="yulegeten-alert" aria-label="Lumis portalutrustning" hidden>
+    <section id="yulegeten-alert" role="dialog" aria-modal="true" aria-label="Lumis portalutrustning" hidden>
         <img src="puzzles/assets/yulegeten-plug.png" alt="Yulegeten håller i den utdragna kontakten">
         <div>
             <p id="yulegeten-alert-status" class="story-power-status">STRÖM SAKNAS · ANSLUTNINGEN ÄR BRUTEN</p>
@@ -906,8 +904,24 @@ a {
         const alertStatus = document.getElementById('yulegeten-alert-status');
         const alertButton = document.querySelector('#yulegeten-alert button');
         const active = isGoatStoryActive();
-        alert.hidden = !active || goatStoryState.restored;
-        if (active && !goatStoryState.restored) {
+        const blocked = active && !goatStoryState.restored;
+        const justBlocked = blocked && alert.hidden;
+        alert.hidden = !blocked;
+        alert.inert = storyOpen;
+        document.getElementById('file-manager').inert = blocked || storyOpen;
+        document.getElementById('terminal-dialog').inert = blocked && !storyOpen;
+        if (justBlocked) {
+            const dialog = document.getElementById('terminal-dialog');
+            dialog.style.display = 'none';
+            dialog.classList.remove('recording-view', 'story-view');
+            recordingOpen = false;
+            documentOpen = false;
+            storyOpen = false;
+            stopRecordingGlitches();
+            clearRecordingMedia();
+            alertButton.focus();
+        }
+        if (blocked) {
             systemStatus.textContent = 'SYSTEMSTATUS: PORTALUTRUSTNINGEN SAKNAR STRÖM...';
             alertStatus.classList.remove('is-restored');
             alertStatus.textContent = 'STRÖM SAKNAS · ANSLUTNINGEN ÄR BRUTEN';
@@ -958,7 +972,7 @@ a {
         dialog.classList.add('story-view');
         dialog.style.display = 'block';
         document.getElementById('yulegeten-sabotage').hidden = false;
-        updateGoatStoryEquipment();
+        updateGoatStoryVisibility();
         const codeInput = document.getElementById('goat-code');
         if (goatStoryState.restored) {
             document.querySelector('#goat-story-success button').focus();
@@ -1019,6 +1033,7 @@ a {
             status.textContent = 'RÄTT! Utrustningen startar igen!';
             updateGoatStoryEquipment();
             updateGoatStoryVisibility();
+            document.querySelector('#goat-story-success button').focus();
             return;
         }
 
@@ -1351,6 +1366,12 @@ a {
         }
     }
 function openFolder(folderName) {
+    if (isGoatStoryActive() && !goatStoryState.restored) {
+        if (!storyOpen) {
+            document.querySelector('#yulegeten-alert button').focus();
+        }
+        return;
+    }
     if (!isFolderUnlocked(folderName)) {
         const unlockDate = folderUnlockDates[folderName];
         const formattedDate = unlockDate.toLocaleDateString('sv-SE', {
@@ -1437,6 +1458,7 @@ function closeDialog() {
         document.getElementById('yulegeten-sabotage').hidden = true;
         dialog.style.display = 'none';
         dialog.classList.remove('story-view');
+        updateGoatStoryVisibility();
         const returnFocusTarget = goatStoryState.restored
             ? document.querySelector('#file-manager a')
             : document.querySelector('#yulegeten-alert button');
