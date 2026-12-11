@@ -216,7 +216,6 @@ a {
     width: 100%;
     height: auto;
 }
-#yulegeten-alert h2,
 #yulegeten-sabotage h2 {
     margin-top: 0;
 }
@@ -281,6 +280,7 @@ a {
     margin: 30px auto 0;
     padding: 12px 0 24px;
     line-height: 1.55;
+    text-align: center;
 }
 #yulegeten-sabotage.is-restored > :not(#goat-story-success) {
     display: none !important;
@@ -335,6 +335,7 @@ a {
     color: #03fa35;
     background: #000;
     font-size: 1.05rem;
+    font-style: italic;
     text-align: center;
 }
 .story-paper p {
@@ -346,16 +347,16 @@ a {
 .story-clue-signature {
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 16px;
     margin: 18px 0;
 }
 .story-sigil {
     display: grid;
-    flex: 0 0 112px;
-    min-height: 112px;
+    flex: 0 1 224px;
     place-items: center;
-    width: 112px;
-    height: 112px;
+    width: min(100%, 224px);
+    height: auto;
     background: #000;
     object-fit: contain;
     image-rendering: pixelated;
@@ -367,7 +368,7 @@ a {
     display: block;
     width: min(100%, 260px);
     min-height: 64px;
-    margin-top: 8px;
+    margin: 8px auto 0;
     padding: 8px 14px;
     border: 2px solid #03fa35;
     border-radius: 0;
@@ -486,9 +487,6 @@ a {
         width: min(100%, 320px);
         justify-self: center;
     }
-    .story-clue-signature {
-        align-items: flex-start;
-    }
 }
 </style>
  </head>
@@ -500,12 +498,10 @@ a {
     <p>--------------------------------------------------------</p>
     <p>lumi@station_trummis:~$</p>
     <p id="system-status" role="status" aria-live="polite">SYSTEMSTATUS: ONLINE...</p>
-    <section id="yulegeten-alert" aria-labelledby="yulegeten-alert-title" hidden>
+    <section id="yulegeten-alert" aria-label="Lumis portalutrustning" hidden>
         <img src="puzzles/assets/yulegeten-plug.png" alt="Yulegeten håller i den utdragna kontakten">
         <div>
-            <h2 id="yulegeten-alert-title">PORTALUTRUSTNINGEN HAR SLUTAT FUNGERA</h2>
             <p id="yulegeten-alert-status" class="story-power-status">STRÖM SAKNAS · ANSLUTNINGEN ÄR BRUTEN</p>
-            <p id="yulegeten-alert-message">Lumis utrustning har tappat ström.</p>
             <button type="button" onclick="openYulegetenSabotage()">ÖPPNA LEDTRÅDEN</button>
         </div>
     </section>
@@ -565,14 +561,13 @@ a {
         <p>Verkar vara en ganska sur gammal typ. Påstår att julen var mycket bättre förr. Hm. Kanske har den faktiskt en poäng? Men varför blir han så irriterad av virvelvinden?</p>
         <img src="yulegeten.png" alt="Yulegeten står bredvid en julgran">
     </article>
-    <section id="yulegeten-sabotage" role="dialog" aria-modal="true" aria-labelledby="yulegeten-story-title" hidden>
-        <h2 id="yulegeten-story-title">YULEGETENS SABOTAGE</h2>
+    <section id="yulegeten-sabotage" role="dialog" aria-modal="true" aria-label="Ledtråd från Yulegeten" hidden>
         <div id="goat-equipment" class="story-equipment">
             <span id="goat-equipment-status" class="story-equipment-status" role="status" aria-live="polite">STATUS: STRÖM SAKNAS · ANSLUTNINGEN ÄR BRUTEN</span>
         </div>
         <p>Yulegeten drog ur kontakten till Lumis portalutrustning.</p>
         <article class="story-paper" aria-label="Meddelande från Yulegeten">
-            <p>”Människorna har glömt hur det var förr. De tror att julen handlar om ljus och paket. Hmpf! Jag har lämnat en liten påminnelse åt er. Visa att ni minns.”</p>
+            <p>Människorna har glömt hur det var förr. De tror att julen handlar om ljus och paket. Hmpf! Jag har lämnat en liten påminnelse åt er. Visa att ni minns.</p>
         </article>
         <div class="story-clue-signature">
             <img class="story-sigil" src="puzzles/assets/yulegeten-sigil.png" alt="Yulegetens gröna pixliga sigill med get, diamant och kors">
@@ -908,18 +903,14 @@ a {
     function updateGoatStoryVisibility() {
         const alert = document.getElementById('yulegeten-alert');
         const systemStatus = document.getElementById('system-status');
-        const alertTitle = document.getElementById('yulegeten-alert-title');
         const alertStatus = document.getElementById('yulegeten-alert-status');
-        const alertMessage = document.getElementById('yulegeten-alert-message');
         const alertButton = document.querySelector('#yulegeten-alert button');
         const active = isGoatStoryActive();
         alert.hidden = !active || goatStoryState.restored;
         if (active && !goatStoryState.restored) {
             systemStatus.textContent = 'SYSTEMSTATUS: PORTALUTRUSTNINGEN SAKNAR STRÖM...';
-            alertTitle.textContent = 'PORTALUTRUSTNINGEN HAR SLUTAT FUNGERA';
             alertStatus.classList.remove('is-restored');
             alertStatus.textContent = 'STRÖM SAKNAS · ANSLUTNINGEN ÄR BRUTEN';
-            alertMessage.textContent = 'Lumis utrustning har tappat ström.';
             alertButton.textContent = 'ÖPPNA LEDTRÅDEN';
         } else if (active) {
             systemStatus.textContent = 'SYSTEMSTATUS: ONLINE...';
