@@ -852,13 +852,18 @@ a {
     let recordingGlitchFrame = null;
     let recordingGlitchStreaks = [];
     const GOAT_STORY_UNLOCK = '202612130900';
-    const GOAT_STORY_TEST_MODE = new URLSearchParams(window.location.search).get('storyTest') === '1';
+    const storyParameters = new URLSearchParams(window.location.search);
+    const GOAT_STORY_TEST_MODE = storyParameters.get('storyTest') === '1';
+    const GOAT_STORY_TEST_RESET = GOAT_STORY_TEST_MODE && storyParameters.get('storyReset') === '1';
     const GOAT_STORY_STATE_KEY = 'lumi-yulegeten-story-state-v1' +
         (GOAT_STORY_TEST_MODE ? '-test' : '');
     let goatStoryState = loadGoatStoryState();
 
     function loadGoatStoryState() {
         try {
+            if (GOAT_STORY_TEST_RESET) {
+                localStorage.removeItem(GOAT_STORY_STATE_KEY);
+            }
             const savedState = JSON.parse(localStorage.getItem(GOAT_STORY_STATE_KEY) || '{}');
             return {
                 attempts: Number.isInteger(savedState.attempts) && savedState.attempts >= 0
@@ -1443,7 +1448,10 @@ function closeDialog() {
         document.getElementById('yulegeten-sabotage').hidden = true;
         dialog.style.display = 'none';
         dialog.classList.remove('story-view');
-        document.querySelector('#yulegeten-alert button').focus();
+        const returnFocusTarget = goatStoryState.restored
+            ? document.querySelector('#file-manager a')
+            : document.querySelector('#yulegeten-alert button');
+        returnFocusTarget.focus();
         return;
     }
 
